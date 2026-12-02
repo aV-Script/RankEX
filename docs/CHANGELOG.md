@@ -18,6 +18,55 @@ Schema: data del deploy prod + etichetta; più rilasci nello stesso giorno: suff
 
 ---
 
+## [2026.12.03] — Sprint #25 Interfaccia, seconda ondata — IN RILASCIO (via libera richiesto)
+
+Processo: `CLAUDE.md` → "Rilascio in produzione". **Solo hosting + rules** (merge `dev → main` → `deploy.yml`):
+functions invariate, nessun deploy functions. Sprint #25, voce 11.
+
+### Features
+- STORY-063 / ADR-023: scheda cliente con riepilogo fisso per tutti i moduli (`ClientSummaryPanel`, via la tab
+  ATLETA); Lipedema con card per test nella tab VALUTAZIONI e tab "Storico e trend".
+- STORY-062: pannello "Oggi" nella lista (una lettura degli slot del giorno; CHIUDI / APRI / VALUTA per capability e
+  ruolo). STORY-061 (PT/Soccer): età e ultimo test in card, ordinamento "Ultimo test"; Lipedema solo età.
+- STORY-058: bottoni ≥ 44 px, stati vuoti dalla tavola StatiVuoti, colori di partenza = tema `rankex`, avviso cambio
+  fascia Soccer, nota "+10 Monete" in chiudi sessione, contatore "N / limite · PIANO", tab WEARABLE nascosta in UI.
+- STORY-064: riepilogo del campionamento fisso sopra la barra in basso sotto `lg`. TD-017: `DeleteDialog` dentro `Modal`.
+- `deploy.yml`: `workflow_dispatch` (riavvio a mano con verifica di CI verde sul commit), provato su dev.
+
+### Bug Fixes
+- Spec e2e: `real-flows.spec.js` (data nel fuso del browser), `qa-dev` `openClient` per Soccer.
+
+### Known Issues
+- TD-020: ordinamento "Ultimo test" con data dei campionamenti senza anno (approssimato oltre 12 mesi).
+- Lipedema in lista: data dell'ultima valutazione rinviata al #26 (serve un campo scritto dalle functions).
+- Stati vuoti senza `EmptyState` nel codice (calendario, BIA): non applicati.
+- TD-018, TD-019 aperti (decisione scritta in TECH-DEBT).
+
+### Breaking Changes
+- Nessuno. `firestore.rules`, `firestore.index.json`, `firebase.json` e `functions/` identici a `origin/main`.
+
+### Pre-flight (2026-12-03, HEAD `dev` = `9a5a18b` + commit docs)
+build ok · lint ok · `test:run` 841/841 · `check:node-imports` ok · `test:rules` 129/129 · functions 268/268 (Node 24 locale).
+`qa:dev` sull'hosting dev: 79/79 a `25e92a3` (dopo la correzione di `clientSummaryPanel.spec.js`); a `9a5a18b` (ultima build dev): **79/79**.
+QA dal vivo voce 10 (1366 e 360): vedi SPRINT #25 voce 10.
+
+### Passi dell'utente dopo il deploy (dichiarati prima del push)
+- Smoke super_admin in sola lettura su `rankex-admin` (login, lista org, dettaglio PT e Soccer): esito: _da scrivere_.
+- Banner RICARICA con una scheda `rankex-app` della build `6065ae4` aperta prima del push: esito: _da scrivere_.
+
+### Stato attuale della produzione (annotato prima del merge)
+- Hosting + rules prod: `origin/main` = **`6065ae4`** (`deploy.yml` 46986476129).
+- Functions prod: **`478a157`** (codice `fb08a28`), 40 callable `nodejs22` — invariate da questo rilascio.
+
+### Rollback plan
+- **hosting**: Console → Hosting → Release history → Rollback per **entrambi** `rankex-app` e `rankex-admin` alla
+  release di `6065ae4` (22:35 UTC del 02/12), oppure `firebase hosting:clone <site>@<versionId> <site>:live`. Dopo il
+  rollback non pushare su `main` finché non è corretto.
+- **rules**: invariate (il deploy le ripubblica identiche), nessun rollback.
+- **functions**: non toccate.
+
+---
+
 ## [2026.12.02] — Sprint #24 Interfaccia, prima ondata — RILASCIATO
 
 Processo: `CLAUDE.md` → "Rilascio in produzione". **Solo hosting + rules** (merge `dev → main` → `deploy.yml`):
