@@ -260,3 +260,21 @@ fuorviante ("Rank F · Media 0").
 **Problema:** tra 00:00 e 01:00/02:00 di Roma la data scritta è quella del giorno prima. Preesistente, trovato in ADR-021 e non corretto in BUG-037 (che formatta solo la data dello slot, con `LOCAL_TIME_ZONE`).
 **Fix possibile:** un helper con `timeZone: LOCAL_TIME_ZONE` (in `shared/terminology.js` o `timezone.js`) usato da tutte le callable; test sul confine di mezzanotte.
 **Status:** OPEN
+
+## [TD-017] `DeleteDialog` con overlay proprio: su mobile non sale dal basso come `Modal`
+**Data:** 2026-12-02 (Sprint #24, residuo di STORY-054/055, non bloccante per il rilascio — decisione dell'utente)
+**Dove:** `src/features/client/client-dashboard/DeleteDialog.jsx:23` (`fixed inset-0 … items-center`), non usa `Modal` di `components/ui/index.jsx`.
+**Proposta:** montarlo dentro `Modal` (stesso comportamento sotto `lg`: dal basso, larghezza piena, angoli superiori 16px).
+**Status:** OPEN
+
+## [TD-018] Toast a 76px dal fondo anche dove non c'è la barra in basso
+**Data:** 2026-12-02 (Sprint #24, residuo di STORY-053, non bloccante — decisione dell'utente)
+**Dove:** `src/components/common/Toast.jsx:23` (`bottom-[calc(76px+…)]` sotto `lg` sempre): in area super_admin e nelle schermate client senza bottom nav il toast resta staccato dal fondo senza motivo.
+**Proposta:** offset passato dalla shell (o variabile CSS impostata solo dove la bottom nav è montata).
+**Status:** OPEN
+
+## [TD-019] Notifica di fine scheda non adattata a Lipedema
+**Data:** 2026-12-02 (Sprint #24, residuo di STORY-059, non bloccante — decisione dell'utente)
+**Dove:** `functions/src/shared/terminology.js:46` (`sessionCompletedMessage`: "e scheda … finita"). Oggi invisibile: i pazienti Lipedema non hanno account e non leggono notifiche.
+**Proposta:** usare il termine del modulo ("piano esercizi") quando la notifica diventa visibile; tocca `functions/`, quindi deploy functions.
+**Status:** OPEN

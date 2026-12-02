@@ -18,6 +18,48 @@ Schema: data del deploy prod + etichetta; più rilasci nello stesso giorno: suff
 
 ---
 
+## [2026.12.02] — Sprint #24 Interfaccia, prima ondata — IN RILASCIO
+
+Processo: `CLAUDE.md` → "Rilascio in produzione". **Solo hosting + rules** (merge `dev → main` → `deploy.yml`):
+functions invariate, nessun deploy functions. Sprint #24, voce 10.
+
+### Features
+- STORY-052 contrasto bottoni danger/neutral; STORY-054 `Modal` dal basso sotto `lg` (larghezza piena, angoli
+  superiori arrotondati); STORY-053 toast sopra la bottom nav; STORY-056 avviso di sessione in scadenza
+  (`SessionWarningDialog`, 60 s prima del logout); STORY-055 eliminazione con conferma del nome; STORY-059
+  terminologia Lipedema ("Esercizi" / "Piano esercizi"). Codice `2196aa0`.
+- STORY-060: `Cache-Control: no-cache` su `index.html` e file senza hash (`firebase.json`, `279951e`), i bundle
+  `/assets/*` restano `immutable`.
+
+### Bug Fixes
+- BUG-042 (E2E CI, dati di test) e `lipedema.spec.js` instabile: solo test (`2196aa0`).
+
+### Known Issues
+- Residui non bloccanti in `docs/TECH-DEBT.md`: TD-017 (`DeleteDialog` non sale dal basso), TD-018 (toast a 76 px
+  anche senza bottom nav), TD-019 (notifica fine scheda non adattata a Lipedema, oggi invisibile).
+
+### Breaking Changes
+- Nessuno. `firestore.rules` e `firestore.index.json` identici a `origin/main`; `functions/` non toccato.
+  `firebase.json`: solo header (+8 righe).
+
+### Pre-flight (2026-12-02, HEAD `dev` = `96efd0a` + commit docs)
+build ok · lint ok · `test:run` 781/781 · `check:node-imports` ok · `test:rules` 129/129 · functions 268/268.
+QA voce 9 a 360 su rankex-app-dev: toast sopra la nav, `Modal` dal basso, avviso sessione (orologio finto
+Playwright) PASS.
+
+### Stato attuale della produzione (annotato prima del merge)
+- Hosting + rules prod: `origin/main` = **`924734d`** (`deploy.yml` 46050713909).
+- Functions prod: **`478a157`** (codice `fb08a28`), 40 callable `nodejs22` — invariate da questo rilascio.
+
+### Rollback plan
+- **hosting**: Console → Hosting → Release history → Rollback per **entrambi** `rankex-app` e `rankex-admin` alla
+  release di `924734d` (18:36 UTC del 27/11), oppure `firebase hosting:clone <site>@<versionId> <site>:live` per i 2
+  siti. Dopo il rollback non pushare su `main` finché non è corretto.
+- **rules**: invariate (il deploy le ripubblica identiche), nessun rollback.
+- **functions**: non toccate.
+
+---
+
 ## [2026.11.27.2] — Sprint #23 Go-live Lipedema (sblocco del modulo in prod) — RILASCIATO
 
 Processo: `CLAUDE.md` → "Rilascio in produzione". **Solo hosting** (merge `dev → main` → `deploy.yml`): functions
