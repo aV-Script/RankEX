@@ -18,7 +18,7 @@ Schema: data del deploy prod + etichetta; più rilasci nello stesso giorno: suff
 
 ---
 
-## [2026.12.02] — Sprint #24 Interfaccia, prima ondata — IN RILASCIO
+## [2026.12.02] — Sprint #24 Interfaccia, prima ondata — RILASCIATO
 
 Processo: `CLAUDE.md` → "Rilascio in produzione". **Solo hosting + rules** (merge `dev → main` → `deploy.yml`):
 functions invariate, nessun deploy functions. Sprint #24, voce 10.
@@ -57,6 +57,23 @@ Playwright) PASS.
   siti. Dopo il rollback non pushare su `main` finché non è corretto.
 - **rules**: invariate (il deploy le ripubblica identiche), nessun rollback.
 - **functions**: non toccate.
+
+### Esito del rilascio
+- [x] Push docs su `dev` (`96efd0a..6065ae4`, solo `docs/`): CI 46929553889 ok, E2E 46929554280 ok, `deploy.yml`
+  46930526581 `deploy-dev` ok (17:00:35 UTC). Pre-flight del 02/12 valido (nessun codice cambiato).
+- [x] `main` fast-forward `924734d..6065ae4` (push 17:06 UTC): CI 46931513192 ok (17:08 UTC), E2E 46931513291 ok.
+  **`deploy.yml` non partito** (nessun run fino alle 22:33 UTC; errori di connessione all'API GitHub 17:11-17:19 UTC,
+  evento `workflow_run` probabilmente perso). Prod rimasta a `924734d` per ~5 h 30 (stato sicuro: solo hosting).
+- [x] Rerun del CI di main (attempt 2, via libera, ok 22:35:16 UTC) → `deploy.yml` 46986476129 `deploy-prod` ok
+  (22:35:57 UTC, head `6065ae4`), `deploy-dev` skipped. **hosting + rules prod a `6065ae4`**; functions prod
+  invariate a `478a157`.
+- [x] HTTP anonimo: `rankex-app` e `rankex-admin` `version.json` `{"v":1796250942129}` (prima 1795804596665);
+  `/index.html` e `/` `Cache-Control: no-cache`; `/assets/index-*.js` `public,max-age=31536000,immutable`;
+  `X-Frame-Options: DENY`.
+- [~] Smoke: pagina di login di `rankex-admin` e area org_admin di `rankex-app` (sessione già aperta nel browser,
+  nessun click) caricate sulla build nuova. Smoke super_admin (lista org, dettaglio PT e Soccer) **non fatto**:
+  la sessione non può autenticarsi, a cura dell'utente. Banner RICARICA non verificato (nessuna scheda sulla build
+  vecchia aperta).
 
 ---
 

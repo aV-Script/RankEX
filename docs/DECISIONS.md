@@ -2228,3 +2228,67 @@ firmato) è accettato dall'utente; la prima org reale è stata creata dall'utent
 - Alla firma del DPA: chiudere STORY-029 (b)/(c) e, se il testo dell'informativa cambia, registrarne la nuova versione per
   i pazienti esistenti (`registraInformativaPaziente`).
 - Nei docs dell'org reale si annota solo l'orgId (CHANGELOG `[2026.11.27.2]`), mai nome o dati.
+
+## [ADR-023] Scheda cliente: riepilogo fisso guidato dalle capability per tutti i moduli (STORY-063, Sprint #25)
+**Data:** 2026-12-02
+**Contesto:** le tavole PtCliente, SoccerAllievo e Paziente (review canvas 2 e 3, proposta 10) hanno la stessa struttura:
+riepilogo fisso a sinistra (identità, rank, livello, profilo, striscia, Monete; azioni + NUOVO CAMPIONAMENTO / STAMPA /
+ELIMINA) e tab a destra. Nel codice la scheda è un solo componente per i tre moduli (`features/client/ClientDashboard.jsx`):
+il riepilogo è il contenuto della tab ATLETA (`client-dashboard/AtletaTab.jsx`, `PatientSummary` per Lipedema alle righe
+102-138), le azioni sono nel menu ⋮ della testata (`client-dashboard/ClientDashboardHeader.jsx:96-141`), la CTA campionamento
+nella tab TEST (`ClientDashboard.jsx:411-419`). Vincolo: solo client, nessuna modifica a `firestore.rules` né a `functions/`.
+
+**Decisione:**
+1. **Un solo `ClientSummaryPanel`** (`client-dashboard/`), guidato dalle capability di `getModule` e dal `profileType`, mai da
+   `isSoccer`/moduleType. Cosa mostrare e quale CTA primaria lo decidono due funzioni pure in `client-dashboard/dashboardSummary.js`
+   (stesso schema di `dashboardTabs.js`, testabili senza JSX): `getSummaryBlocks(capabilities, { profileType })` e
+   `getPrimaryAction(capabilities, { hasTests, profileType, readonly })` → `'campionamento' | 'bia' | 'valutazione' | null`.
+   Blocchi: identità (sempre; avatar solo con `hasGamification`, altrimenti iniziale), ruolo/categoria (`hasPlayerRoles` /
+   `hasCategories`), rank + media (`hasRank`), livello + XP + striscia + Monete (`hasGamification`), profilo
+   (`hasProfileTypes`), rank BIA (`hasProfileTypes` e `profileType !== 'tests_only'`), striscia BIA (`hasBia` senza
+   `hasProfileTypes`, cioè Lipedema), informativa (`hasAssessments`).
+2. **La tab ATLETA sparisce** (anche la "Paziente" di Lipedema): il suo contenuto è il riepilogo. La tab iniziale diventa la
+   prima visibile (`resolveActiveTab(activeTab, visibleTabIds)` in `dashboardTabs.js`, che ricade sulla prima anche quando la
+   tab scelta non esiste più, es. dopo un upgrade di profilo): PT/GYM/Soccer → TEST, PT `bia_only` → BIA, Lipedema →
+   VALUTAZIONI, modulo sconosciuto → ALLENAMENTO.
+3. **Azioni**: un'unica sorgente di flag (`canExportPdf`, `canResetPassword`, `canDelete`, già calcolati in
+   `ClientDashboard.jsx:146-149,307`) usata da pannello e menu ⋮. Da `lg` in su le azioni stanno nel pannello e il ⋮ è
+   `lg:hidden`; sotto `lg` restano nel ⋮. Gli handler non cambiano: ELIMINA apre lo stesso `DeleteDialog` con conferma del
+   nome (STORY-055), STAMPA lo stesso `handleExportPdf`.
+4. **Mobile (sotto `lg`)**: il pannello si rende come **testata compatta** sopra il contenuto della tab (non sticky):
+   iniziale/avatar piccolo, nome, rank + LV (o, in Lipedema, stato informativa), XP bar `sm`, CTA primaria. Stesso
+   componente, classi Tailwind responsive, un solo render (niente doppio montaggio di hook). Motivi: a 360 px una colonna
+   laterale non ci sta; tenerlo in una tab costa un tap per vedere rank e CTA (è ciò che il canvas toglie); le azioni
+   distruttive restano nel ⋮ per non avere ELIMINA a portata di pollice.
+5. **Layout `lg`**: corpo a due colonne (`lg:grid-cols-[320px_minmax(0,1fr)]`), pannello `lg:sticky` sotto la testata (44 px).
+   La tab bar resta nella testata (nessuno spostamento in questa story); i banner (upgrade `bia_only`, primo campionamento,
+   informativa) restano in cima alla colonna destra.
+6. **Lipedema in due passi**: (a) con la struttura comune VALUTAZIONI è già la prima tab, `LatestAssessmentsCard` passa in
+   cima a quella tab e `PrivacyNoticeCard` nel pannello; (b) VALUTAZIONI diventa una card per test (ultima valida, data,
+   "Mai eseguito", click → storico di quel test) e lo storico attuale (`AssessmentsSection`) va in una tab a parte "Storico e
+   trend" (`id: 'storico'`, `capability: 'hasAssessments'`), con una prop `initialTestId`. `TestPicker` (oggi locale in
+   `AssessmentsSection.jsx:297-326`) viene estratto in `AssessmentTestPicker.jsx` e riusato dalla CTA del pannello.
+7. **Wearable**: la voce separata dello sprint la nasconde con un flag in `DASHBOARD_TABS` (es. `hiddenInUi: true`) letto da
+   `getVisibleTabIds`, senza toccare `hasWearable`. Questa story non dipende da quella; chi arriva secondo aggiorna gli array
+   attesi in `clientDashboardTabs.test.js`.
+
+**Alternative scartate:**
+- *Tre componenti di riepilogo (PT/Soccer/Paziente)*: triplica layout e azioni; la differenza sta già nelle capability.
+- *Tenere la tab ATLETA anche con il pannello*: contenuto duplicato a schermo da `lg`.
+- *Pannello laterale anche su mobile (drawer)*: un tap in più per vedere rank e CTA, peggio di oggi.
+- *Spostare tutte le azioni nel pannello anche su mobile*: ELIMINA sempre visibile in alto su telefono; il ⋮ già esistente
+  le tiene lontane.
+- *Due render (desktop e mobile) con `hidden lg:block`*: hook e stato montati due volte, test più fragili.
+
+**Conseguenze:**
+- Solo client: nessuna rule, callable, indice o costante speculare toccata; nessun deploy functions/rules.
+- `AtletaTab.jsx` va rimosso (`StatsStrip` estratto in un file proprio); `LatestAssessmentsCard` resta finché serve a (b).
+- e2e da aggiornare: il ⋮ non è visibile a 1280 px (viewport Playwright di default), quindi `qa-dev/tests/lipedemaPrint.spec.js:111`
+  e `qa-dev/tests/roles.spec.js:101-112` passano ai bottoni del pannello; `qa-dev/tests/lipedema.spec.js` (tab
+  `/^valutazioni$/` e righe di storico) va adeguato in (b); `tests/clients.spec.js:114` (TP-010) e `tests/staff-readonly.spec.js`
+  da riverificare.
+- Stampa: il report è in portal e `reportPrintKit.jsx:63` nasconde tutto tranne `#rankex-print-root`: il pannello sticky non
+  finisce nel PDF.
+- Comportamento noto non cambiato: con `bia_only` il rank mostrato è quello BIA ma la condizione `campCount > 0` (oggi
+  `AtletaTab.jsx:61-62`) lo fa vedere come "—". Il pannello lo mantiene invariato; se va corretto è una voce a sé.
+- Le condizioni di visibilità delle CTA restano quelle di oggi (`!readonly`, `hasTests`, informativa per BIA/valutazioni).

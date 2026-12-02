@@ -1929,7 +1929,17 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
 ### STORY-058 — Rifiniture BASSA della review 1
 - **Contesto:** altezza minima 44 px dei bottoni (`Button` in `ui/index.jsx`), testi degli stati vuoti dalla tavola StatiVuoti
   (`trainer/ClientsPage.jsx:243` e altri `EmptyState`), colori di partenza di `src/index.css:34-50` allineati al tema RankEX.
-- **Modulo:** tutti · **Priority:** P3 · **Taglia:** S · **Status:** BACKLOG — da decidere (non coperte dalle decisioni del 27/11)
+- **Allargata il 02/12 (review 3, proposte accettate):** (3) avviso di cambio fascia sulla scheda allievo Soccer, funzione pura
+  da data di nascita e `SOCCER_AGE_GROUPS`, visibile nei 3 mesi prima; (4) in chiudi sessione la nota "+10 Monete e una sessione
+  in più sulla scheda attiva", solo `hasGamification`, valore da costante client speculare a `COINS_PER_SESSION`
+  (`functions/src/callable/chiudiSessione.js:33`, `functions/` non toccato); (5) contatore "N / limite · PIANO" nella testata
+  della lista da `getPlanLimits(orgPlan)`, nascosto per `enterprise`; (11) tab WEARABLE nascosta solo lato UI
+  (`dashboardTabs.js`), `hasWearable` e copia server invariati.
+- **Acceptance Criteria:**
+  - [ ] Bottoni ≥ 44 px, testi degli stati vuoti dalla tavola StatiVuoti, colori di partenza allineati al tema RankEX
+  - [ ] Proposte 3, 4, 5, 11 come sopra, ognuna con test Vitest (funzione pura o `getVisibleTabIds`)
+  - [ ] Nessuna differenza in Lipedema salvo il contatore piano (tabella in SPRINT #25 voce 8)
+- **Modulo:** tutti · **Priority:** P3 · **Taglia:** S×5 · **Status:** READY (Sprint #25)
 
 ### STORY-059 — Terminologia Lipedema residua
 - **Contesto:** smoke test prod del 27/11 e review 2. Tab "Allenamento" fissa (`client-dashboard/ClientDashboardHeader.jsx:15`,
@@ -1966,16 +1976,87 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   SCHEDA. Proposta della review 2: senza i valori dei test in lista (dati sanitari a colpo d'occhio); la data dell'ultima
   valutazione scritta dal server sul documento paziente da `aggiungiValutazione` / `annullaValutazione`.
 - **Dependencies:** tech-lead (campo nuovo sul doc paziente, callable); decisione utente sui valori in lista.
-- **Modulo:** Lipedema · **Priority:** P2 · **Taglia:** M · **Status:** BACKLOG — da decidere
+- **Allargata il 02/12 (review 3, proposta 1 accettata):** stessa card per PT e Soccer (tavole PtClienti, SoccerAllievi):
+  età e data dell'ultimo campionamento (da `client.campionamenti`, nessuna lettura in più), ordinamento "Ultimo test"
+  (`utils/clientFilters.js`, con `hasPercentileTests`). Parte Lipedema (data ultima valutazione) in attesa della domanda A
+  dello Sprint #25 (campo server = modifica a `functions/`).
+- **Modulo:** tutti · **Priority:** P2 · **Taglia:** M · **Status:** READY (Sprint #25) per PT/Soccer; Lipedema BLOCCATA
+
+### STORY-064 — Riepilogo del campionamento su mobile (review 3, proposta 2)
+- **Contesto:** sotto `lg` `CampionamentoView.jsx:66-69` mostra solo INDIETRO/SALVA, il riepilogo con il rank proiettato è
+  `hidden lg:flex` (`:73`). Tavola MobilePtCampionamento.
+- **Acceptance Criteria:**
+  - [ ] Sotto `lg` una barra compatta con "N di M test compilati" e il rank proiettato (stesso calcolo di `RankPreview`)
+  - [ ] Nessun XP previsto (decisione utente 02/12); da `lg` invariato
+  - [ ] Test Vitest sul conteggio dei test compilati
+- **Modulo:** PT, GYM, Soccer (Lipedema: non applicabile) · **Priority:** P2 · **Taglia:** S · **Status:** READY (Sprint #25)
 
 ### STORY-062 — Pannello "Oggi" nella lista pazienti (review 2, da decidere)
 - **Contesto:** tavole Main e MobilePazienti: appuntamenti del giorno con azione (VALUTA, CHIUDI, APRI). Assente in
   `trainer/ClientsPage.jsx`. Una lettura `getDocs` degli slot del giorno (nessun `onSnapshot`).
 - **Modulo:** Lipedema (da decidere se anche PT/Soccer) · **Priority:** P3 · **Taglia:** M · **Status:** BACKLOG — da decidere
 
-### STORY-063 — Struttura della scheda paziente come la tavola (review 2, da decidere)
-- **Contesto:** tavola Paziente (riepilogo fisso a sinistra, prima tab VALUTAZIONI con una card per test, "Storico e trend" a
-  parte) contro il codice (tab "Paziente" in `client-dashboard/AtletaTab.jsx:130-133` più tab "Valutazioni" in
-  `assessments/AssessmentsSection.jsx`). Proposta della review 2: tenere il codice fino alla review PT e Soccer (la scheda è
-  condivisa tra moduli).
-- **Modulo:** tutti · **Priority:** P3 · **Taglia:** L · **Status:** BACKLOG — dopo la review 3/5
+### STORY-063 — Scheda cliente con riepilogo fisso, per tutti i moduli (review 2 + review 3 proposta 10)
+| Modulo (capability da `config/modules.config.js:79-95`) | Comportamento atteso |
+|---|---|
+| PT (`:80-84`) | Pannello: avatar, categoria, rank + media, LV + XP, striscia, Monete, profilo; rank BIA se `profileType !== 'tests_only'` (oggi `AtletaTab.jsx:92`). CTA + NUOVO CAMPIONAMENTO se `hasTests` (`ClientDashboard.jsx:114`), + RILEVAMENTO BIA se `bia_only`. Prima tab TEST; `bia_only` → BIA (`dashboardTabs.js:12`) |
+| GYM (stesse capability di PT, solo terminologia `modules.config.js:183-190`) | Come PT, etichette da `terminology` (Membro / Allenamenti) |
+| Soccer (`:85-89`) | Come PT senza profilo né BIA; ruolo al posto della categoria (`ClientDashboard.jsx:130-132`). Prima tab TEST |
+| Lipedema (`:90-94`) | Pannello senza rank/LV/XP/Monete/avatar: iniziale, nome, striscia BIA (`AtletaTab.jsx:122-127`), informativa (`PrivacyNoticeCard`, oggi `AtletaTab.jsx:133`). CTA + NUOVA VALUTAZIONE (disabilitata senza informativa, come `AssessmentsSection.jsx:95`). Prima tab VALUTAZIONI (card per test), poi "Storico e trend" |
+| `moduleType` null (legacy) | Mappato a PT in `trainer/TrainerView.jsx:16` prima di `getModule`: come PT |
+| Modulo sconosciuto | `RESTRICTED_CAPABILITIES` (`modules.config.js:99-101`): pannello con sola identità, nessuna CTA, prima tab ALLENAMENTO |
+| staff_readonly (tutti) | Nessuna CTA, niente reset password né ELIMINA (`ClientDashboard.jsx:149,307`); STAMPA se `canExportPdf` (`:146-147`) |
+
+Ambiente: nessuna differenza dev / UAT / prod (nessun `isDev`/`isProduction` coinvolto).
+
+- **Contesto:** le tavole PtCliente, SoccerAllievo e Paziente (e le Mobile*) hanno la stessa struttura: riepilogo fisso a
+  sinistra (rank, livello, profilo, striscia, Monete; + NUOVO CAMPIONAMENTO, STAMPA, ELIMINA) e tab a destra. Nel codice la
+  scheda è un solo componente (`features/client/ClientDashboard.jsx`): il riepilogo è la tab ATLETA (`AtletaTab.jsx`,
+  `PatientSummary` per Lipedema), le azioni nel ⋮ della testata (`ClientDashboardHeader.jsx:96-141`), la CTA campionamento
+  nella tab TEST (`ClientDashboard.jsx:411-419`). Lipedema (tavola Paziente): prima tab VALUTAZIONI con una card per test,
+  "Storico e trend" a parte (oggi `AssessmentsSection.jsx`). Decisione utente: progettata per tutti i moduli. Approccio
+  tecnico: ADR-023. Solo client: nessuna modifica a `firestore.rules`, `functions/`, costanti speculari.
+- **Acceptance Criteria:**
+  - [ ] Da `lg`: colonna sinistra `ClientSummaryPanel` sticky sotto la testata, tab a destra; i blocchi del pannello e la CTA
+        primaria dipendono solo da capability e `profileType` (`dashboardSummary.js`, nessun `isSoccer`/moduleType)
+  - [ ] Sotto `lg`: lo stesso pannello come testata compatta (nome, rank + LV o stato informativa, XP bar, CTA primaria) sopra
+        il contenuto della tab; STAMPA / RESET PASSWORD / ELIMINA restano nel ⋮
+  - [ ] La tab ATLETA (e "Paziente") non esiste più; tab iniziale = prima visibile, con ricaduta sulla prima se la tab attiva
+        sparisce (upgrade di profilo)
+  - [ ] Da `lg` il ⋮ è nascosto e STAMPA / RESET PASSWORD / ELIMINA sono nel pannello con le stesse condizioni di oggi;
+        ELIMINA apre lo stesso `DeleteDialog` con conferma del nome (STORY-055)
+  - [ ] La CTA + CAMPIONAMENTO non è più duplicata nella card della tab TEST
+  - [ ] staff_readonly: nessuna CTA né azione che scrive; STAMPA presente dove lo è oggi
+  - [ ] PT `bia_only`/`complete`: banner upgrade e rank BIA come oggi; il report PDF (PT e Lipedema) invariato
+  - [ ] Lipedema: VALUTAZIONI prima tab con una card per test (ultima valida, data o "Mai eseguito"); click su una card apre
+        "Storico e trend" su quel test; + NUOVA VALUTAZIONE nel pannello con la scelta del test (stesso picker della tab)
+  - [ ] Tab WEARABLE: non interferire con la voce separata che la nasconde via flag in `DASHBOARD_TABS`
+- **Task:**
+  - **063a — struttura comune** (M)
+    - [ ] T1 (S) `dashboardTabs.js`: via `atleta`, `resolveActiveTab(activeTab, visibleTabIds)`; aggiornare
+          `__tests__/features/clientDashboardTabs.test.js`
+    - [ ] T2 (S) `client-dashboard/dashboardSummary.js` puro: `getSummaryBlocks`, `getPrimaryAction` + test Vitest per
+          PT tests_only/bia_only/complete, soccer, lipedema, sconosciuto, readonly
+    - [ ] T3 (M) `ClientSummaryPanel.jsx` (riusa `XPBar`, `AvatarDisplay`, `PrivacyNoticeCard`; `StatsStrip` estratto), resa
+          piena da `lg` e compatta sotto; rimuovere `AtletaTab.jsx`. Striscia e Monete: verificare i nomi dei campi sul doc
+          cliente prima di leggerli (non verificato)
+    - [ ] T4 (M) `ClientDashboard.jsx`: griglia `lg`, CTA dal pannello (`setView('campionamento'|'bia')`), ⋮ `lg:hidden`
+          in `ClientDashboardHeader.jsx`; Lipedema: `LatestAssessmentsCard` in cima alla tab VALUTAZIONI (provvisorio fino a 063b)
+    - [ ] T5 (S) e2e: `qa-dev/tests/lipedemaPrint.spec.js:111`, `qa-dev/tests/roles.spec.js:101-112` (azioni nel pannello a
+          1280 px), riverificare `tests/clients.spec.js:114` e `tests/staff-readonly.spec.js`; un caso a 390 px (testata
+          compatta + ⋮). Runbook TP-096 (sotto)
+  - **063b — Lipedema VALUTAZIONI** (M), dopo 063a
+    - [ ] T6 (S) estrarre `TestPicker` (`AssessmentsSection.jsx:297-326`) in `assessments/AssessmentTestPicker.jsx`; CTA
+          + NUOVA VALUTAZIONE del pannello → picker → `handleNewAssessment`
+    - [ ] T7 (M) tab `valutazioni` = card per test (`getLatestValidByTest`); nuova tab `storico` ("Storico e trend",
+          `capability: 'hasAssessments'`) con `AssessmentsSection` e prop `initialTestId`; `handleCloseAssessment` torna a
+          `valutazioni`; test di `getVisibleTabIds` e `qa-dev/tests/lipedema.spec.js` (tab e righe di storico) aggiornati;
+          rimuovere `LatestAssessmentsCard` se non più usata
+- **Test:** Vitest su `dashboardTabs.js` e `dashboardSummary.js` (logica pura); spec Playwright come T5/T7, eseguite almeno una
+  volta su hosting dev prima del commit. **Runbook TP-096** (important): per PT tests_only, PT bia_only, Soccer, Lipedema e
+  staff_readonly, a 1280 px e 390 px: blocchi del pannello attesi, tab iniziale, CTA presente/assente, STAMPA apre il report
+  giusto (PDF senza pannello), ELIMINA chiede il nome e annullando non cancella.
+- **Dependencies:** nessuna lato backend. Voce wearable dello stesso sprint indipendente (chi arriva secondo aggiorna gli array
+  attesi nei test). Tab bar resta nella testata: spostarla nella colonna destra è fuori scope (da proporre a ux se il canvas lo
+  richiede).
+- **Modulo:** tutti · **Priority:** P3 · **Taglia:** L (063a M + 063b M) · **Status:** READY (Sprint #25)
