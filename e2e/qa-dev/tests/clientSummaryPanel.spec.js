@@ -13,7 +13,7 @@ const DESKTOP = { width: 1366, height: 768 }
 const MOBILE  = { width: 360,  height: 640 }
 const PANEL_COLUMN_PX = 320
 const PANEL_MARGIN_LEFT_PX = 16
-const PANEL_STICKY_TOP_MAX_PX = 60
+const PANEL_STICKY_TOP_PX = '52px' // lg:top-[52px]: sotto la barra in alto
 
 const FIRST_TAB = { pt: /^test$/i, soccer: /^test$/i, lipedema: /^valutazioni$/i }
 const PRIMARY_CTA = { pt: /^\+ NUOVO CAMPIONAMENTO$/, soccer: /^\+ NUOVO CAMPIONAMENTO$/, lipedema: /^\+ NUOVA VALUTAZIONE$/ }
@@ -35,7 +35,12 @@ for (const moduleKey of Object.keys(QA_ORGS)) {
       const box = await panel.boundingBox()
       // colonna di 320 px meno il margine sinistro del pannello
       expect(Math.abs(box.width - (PANEL_COLUMN_PX - PANEL_MARGIN_LEFT_PX))).toBeLessThanOrEqual(PX_TOLERANCE)
-      expect(box.y).toBeLessThanOrEqual(PANEL_STICKY_TOP_MAX_PX)
+      // Sticky misurato dallo stile calcolato: con una scheda corta la pagina non scorre
+      const sticky = await panel.evaluate(element => {
+        const style = getComputedStyle(element)
+        return { position: style.position, top: style.top }
+      })
+      expect(sticky).toEqual({ position: 'sticky', top: PANEL_STICKY_TOP_PX })
 
       await expect(panel.getByRole('button', { name: PRIMARY_CTA[moduleKey] })).toBeVisible()
       await expect(panel.getByRole('button', { name: 'STAMPA' })).toBeVisible()

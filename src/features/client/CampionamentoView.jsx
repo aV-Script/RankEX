@@ -6,6 +6,9 @@ import { TestInput }        from '../../components/modals/campionamento-modal/Te
 import { RankPreview }      from '../../components/modals/campionamento-modal/RankPreview'
 import { useCampionamento } from '../../components/modals/campionamento-modal/useCampionamento'
 
+// Altezza della barra di navigazione fissa in basso sotto lg (AppNav, misurata 58,5 px a 360)
+const MOBILE_NAV_HEIGHT_PX = 58
+
 // onDirtyChange(boolean): vedi BiaView
 export function CampionamentoView({ client, _color, onSave, onBack, onDirtyChange }) {
   const {
@@ -63,9 +66,15 @@ export function CampionamentoView({ client, _color, onSave, onBack, onDirtyChang
                 onUpdate={updateValue}
               />
             ))}
-            {/* Riepilogo compatto sotto lg (da lg c'è RankPreview): nessun XP previsto */}
+            {/* Riepilogo compatto sotto lg (da lg c'è RankPreview): nessun XP previsto. Fisso sopra la
+                barra di navigazione in basso (tavola MobilePtCampionamento), con INDIETRO/SALVA */}
             <div
-              className="lg:hidden mt-2 rounded-[3px] px-4 py-3 flex items-center justify-between gap-3"
+              className="lg:hidden sticky z-20 bottom-[var(--rx-mobile-nav-h)] -mx-6 px-6 pt-2 pb-3 flex flex-col gap-2"
+              style={{ background: 'var(--rx-nav-bg)', '--rx-mobile-nav-h': `${MOBILE_NAV_HEIGHT_PX}px` }}
+            >
+            <div
+              aria-live="polite"
+              className="rounded-[3px] px-4 py-3 flex items-center justify-between gap-3"
               style={{ background: newRankObj.color + '11', border: `1px solid ${newRankObj.color}33` }}
             >
               <span className="font-body text-[12px] text-white/60">
@@ -78,6 +87,7 @@ export function CampionamentoView({ client, _color, onSave, onBack, onDirtyChang
             <div className="lg:hidden grid grid-cols-2 gap-2">
               <Button size="sm" variant="neutral" onClick={onBack}>INDIETRO</Button>
               <Button size="sm" variant="primary" onClick={handleRequestSave} disabled={loading}>SALVA</Button>
+            </div>
             </div>
           </div>
 

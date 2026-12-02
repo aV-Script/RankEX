@@ -1287,7 +1287,8 @@ cd functions && npm test
    `gh run rerun <id CI main>` (rifà la CI, poi `workflow_run`) oppure `gh workflow run deploy.yml --ref main`
    (`workflow_dispatch`: deploya HEAD di `main` solo se una CI verde esiste su quello sha, step "Verifica CI verde": con la CI ancora in corso il run fallisce
    senza deployare, va rilanciato a CI finita).
-   Annotare in CHANGELOG quale e il nuovo run id.
+   Annotare in CHANGELOG quale e il nuovo run id. I run `workflow_run` di `deploy.yml` compaiono in `gh run list` col
+   branch `main` anche quando deployano dev: cercarli con `gh run list --workflow deploy.yml` e leggere i job.
    **Se CI di main fallisce o `deploy.yml` non parte:** hosting e rules prod restano alla versione vecchia
    (stato sicuro: le callable nuove sono compatibili con client e rules vecchi), ma la finestra A si
    prolunga (doppia voce audit su `client.deleted`). Prima scelta: **fix forward** su `dev` → nuovo merge su

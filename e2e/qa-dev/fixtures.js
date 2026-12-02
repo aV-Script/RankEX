@@ -34,8 +34,8 @@ export function e2eName(label) {
 /** Apre la scheda di un cliente/paziente dalla lista */
 export async function openClient(page, name) {
   await page.getByRole('button', { name: new RegExp(escapeRegExp(name)) }).first().click()
-  await expect(page.getByRole('button', { name: 'Torna ai pazienti' })
-    .or(page.getByRole('button', { name: /^Torna ai/ })).first()).toBeVisible()
+  // "Torna ai pazienti/clienti", "Torna agli allievi" (Soccer): terminology.toTheClients
+  await expect(page.getByRole('button', { name: /^Torna a(i|gli|lle) / }).first()).toBeVisible()
 }
 
 /** Bottone di conferma del dialog aperto */

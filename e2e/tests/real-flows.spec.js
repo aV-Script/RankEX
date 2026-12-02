@@ -16,10 +16,9 @@ const CLIENT_NAME ='Mario Rossi (Test)'
 // Valori realistici per i 5 test Active (uomo, 30 anni) — stesso ordine del form
 const ACTIVE_VALUES = ['45', '100', '65', '105', '100', '64', '104', '99', '90', '90', '220', '1.85']
 
-const todayStr = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+// Data di oggi nel fuso del browser (playwright.config.js → timezoneId Europe/Rome), non del runner:
+// tra le 23 e mezzanotte UTC il runner CI era ancora a ieri e il test cercava la cella sbagliata
+const todayStr = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date())
 
 async function openClient(page) {
   await goto(page, '/clients')
