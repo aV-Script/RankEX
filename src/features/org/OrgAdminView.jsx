@@ -46,7 +46,7 @@ export default function OrgAdminView({ user, profile, org, terminology }) {
 }
 
 function OrgAdminLayout({ user, orgId, org }) {
-  const { page, navParams, selectedClient, navigateTo, deselectClient } = useTrainerNav()
+  const { page, navParams, selectedClient, selectedClientTab, navigateTo, deselectClient } = useTrainerNav()
   const {
     clients, isLoading, fetchError,
     fetchClients,
@@ -68,6 +68,7 @@ function OrgAdminLayout({ user, orgId, org }) {
         <ClientDashboard
           client={selectedClient}
           orgId={orgId}
+          initialTab={selectedClientTab}
           onBack={deselectClient}
           onCampionamento={handleCampionamento}
           onDelete={handleDeleteClient}

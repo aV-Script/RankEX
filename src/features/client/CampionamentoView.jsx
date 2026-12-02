@@ -63,7 +63,19 @@ export function CampionamentoView({ client, _color, onSave, onBack, onDirtyChang
                 onUpdate={updateValue}
               />
             ))}
-            <div className="lg:hidden mt-2 grid grid-cols-2 gap-2">
+            {/* Riepilogo compatto sotto lg (da lg c'è RankPreview): nessun XP previsto */}
+            <div
+              className="lg:hidden mt-2 rounded-[3px] px-4 py-3 flex items-center justify-between gap-3"
+              style={{ background: newRankObj.color + '11', border: `1px solid ${newRankObj.color}33` }}
+            >
+              <span className="font-body text-[12px] text-white/60">
+                {filledCount} di {config.length} test compilati
+              </span>
+              <span className="font-display text-[12px] shrink-0" style={{ color: newRankObj.color }}>
+                RANK PROIETTATO <span className="font-black text-[16px] ml-1">{newRankObj.label}</span>
+              </span>
+            </div>
+            <div className="lg:hidden grid grid-cols-2 gap-2">
               <Button size="sm" variant="neutral" onClick={onBack}>INDIETRO</Button>
               <Button size="sm" variant="primary" onClick={handleRequestSave} disabled={loading}>SALVA</Button>
             </div>

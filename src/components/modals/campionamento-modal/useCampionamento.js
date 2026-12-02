@@ -30,6 +30,15 @@ function calcTestResult(test, testValues, sesso, eta) {
   return calcPercentileEx(test.stat, finalValue, sesso, eta, test.key)
 }
 
+/**
+ * Quanti test della config hanno un percentile calcolato (valore completo e valido).
+ * @param {Array<{ stat: string }>} config
+ * @param {Record<string, number|null>} liveStats — percentile per stat, null se incompleto
+ */
+export function countFilledTests(config, liveStats) {
+  return config.filter(test => liveStats[test.stat] !== null && liveStats[test.stat] !== undefined).length
+}
+
 export function useCampionamento({ client, onSave, onBack }) {
   // Fascia soccer dall'età attuale (vedi resolveCategoria)
   const config    = getStatsConfig(resolveCategoria(client))
@@ -93,7 +102,7 @@ export function useCampionamento({ client, onSave, onBack }) {
   const newRankObj  = getRankFromMedia(newMedia)
   const oldMedia    = calcStatMedia(client.stats ?? {})
   const oldRankObj  = getRankFromMedia(oldMedia)
-  const filledCount = config.filter(t => liveStats[t.stat] !== null).length
+  const filledCount = countFilledTests(config, liveStats)
 
   const validate = useCallback(() => {
     const e = {}

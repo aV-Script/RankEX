@@ -363,7 +363,7 @@ export function TrophiesSection({
       )}
 
       {earnedList.length === 0 && lockedList.length === 0 && (
-        <EmptyState color={color} icon={ICON_TROPHY} title="Nessun badge disponibile" />
+        <EmptyState color={color} icon={ICON_TROPHY} title="Nessun badge disponibile" description="I badge arrivano con le sessioni e i test." />
       )}
 
       {/* ── Modal assegna badge manuale ──────────────────────────────────── */}

@@ -169,7 +169,7 @@ test.describe('TP-011 — Dashboard cliente', () => {
     }
   })
 
-  test('su mobile la tab ATLETA è visibile', async ({ trainerPage: page }) => {
+  test('su mobile il riepilogo del cliente è in testata, senza tab Atleta', async ({ trainerPage: page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await goto(page, `${BASE()}/clients`)
     const firstCard = page.locator(CARD).first()
@@ -180,8 +180,8 @@ test.describe('TP-011 — Dashboard cliente', () => {
     await firstCard.click()
     await page.waitForLoadState('load')
 
-    const atletaTab = page.getByRole('button', { name: /atleta/i })
-    await expect(atletaTab).toBeVisible({ timeout: 5_000 })
+    await expect(page.getByRole('complementary', { name: /^Riepilogo / })).toBeVisible({ timeout: 5_000 })
+    await expect(page.getByRole('button', { name: /^atleta$/i })).toHaveCount(0)
   })
 
 })

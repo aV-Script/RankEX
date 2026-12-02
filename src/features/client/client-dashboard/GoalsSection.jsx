@@ -159,7 +159,7 @@ export function GoalsSection({ client, orgId, color, readonly = false, isClientV
             icon={ICON_GOALS}
             title="Nessun obiettivo"
             description={isClientView
-              ? `Quando il tuo ${terminology.trainer.toLowerCase()} fissa un obiettivo su un test, lo trovi qui.`
+              ? `Li imposta il tuo ${terminology.trainer.toLowerCase()}.`
               : readonly
                 ? 'Nessun obiettivo fissato finora.'
                 : 'Fissa un target su un test specifico per motivare il prossimo campionamento.'}

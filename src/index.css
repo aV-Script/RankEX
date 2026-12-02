@@ -30,24 +30,24 @@
   /* Testo del bottone primario pieno: unica fonte (Button, .rx-btn-primary, test di contrasto) */
   --rx-primary-text: #04140a;
 
-  /* Sfondi */
-  --rx-bg:          #07090e;
-  --rx-surface:     #0d1520;
-  --rx-surface-alt: #111820;
+  /* Sfondi — colori di partenza = tema predefinito 'rankex' (config/themes.config.js), STORY-058 */
+  --rx-bg:          #03080f;
+  --rx-surface:     #060f1a;
+  --rx-surface-alt: #0c1828;
 
   /* Card e nav background — tintati per tema */
-  --rx-card-bg: rgba(8,17,12,0.82);
-  --rx-nav-bg:  rgba(4,9,6,0.95);
+  --rx-card-bg: rgba(4,12,20,0.82);
+  --rx-nav-bg:  rgba(2,6,13,0.95);
 
-  /* Verde logo */
-  --rx-accent:        #0fd65a;
-  --rx-accent-bright: #1aff6e;
-  --rx-accent-dark:   #0a8a3a;
-  --rx-accent-glow:   rgba(15,214,90,0.15);
+  /* Ciano logo (accent del tema rankex) */
+  --rx-accent:        #00c8ff;
+  --rx-accent-bright: #4dd9ff;
+  --rx-accent-dark:   #0066cc;
+  --rx-accent-glow:   rgba(0,200,255,0.15);
 
-  /* Ciano/Blu logo */
-  --rx-accent-2:      #00c8ff;
-  --rx-accent-2-glow: rgba(0,200,255,0.15);
+  /* Verde logo (accent-2 del tema rankex) */
+  --rx-accent-2:      #0fd65a;
+  --rx-accent-2-glow: rgba(15,214,90,0.15);
 
   /* Semantici — stato/classifica, non legati al tema (uguali su tutti i 7 temi) */
   --rx-danger: #f87171;

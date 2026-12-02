@@ -27,7 +27,7 @@ async function openClient(page) {
   await expect(page.getByText(/EXP/).first()).toBeVisible({ timeout: 15_000 })
 }
 
-/** Legge livello, XP, soglia e numero di campionamenti dal tab ATLETA */
+/** Legge livello, XP, soglia e numero di campionamenti dal pannello riepilogo (da lg) */
 async function readAtleta(page) {
   const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ')
   const level = Number(text.match(/(\d+) LV\./)?.[1])

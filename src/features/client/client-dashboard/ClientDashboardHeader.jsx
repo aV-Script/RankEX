@@ -1,15 +1,15 @@
 import { useEscapeKey } from '../../../hooks/useEscapeKey'
 import {
   ICON_TEST, ICON_BIA, ICON_WORKOUT, ICON_CALENDAR, ICON_NOTES, ICON_ACTIVITY,
-  ICON_AVATAR, ICON_WEARABLE, ICON_TROFEI, ICON_MISURE, ICON_GOALS, ICON_BACK, ICON_PDF,
+  ICON_WEARABLE, ICON_TROFEI, ICON_MISURE, ICON_GOALS, ICON_BACK, ICON_PDF,
   ICON_RESET_PW, ICON_DELETE_CLIENT,
 } from './clientDashboardIcons'
 
 // Ordine e capability richieste: dashboardTabs.js (getVisibleTabIds)
 // `labelKey`: etichetta presa dalla terminologia del modulo invece di `label`
 const TABS = [
-  { id: 'atleta',      labelKey: 'athlete',  icon: ICON_AVATAR },
   { id: 'valutazioni', labelKey: 'assessments', icon: ICON_TEST },
+  { id: 'storico',     label: 'Storico e trend', icon: ICON_ACTIVITY },
   { id: 'test',        label: 'Test',        icon: ICON_TEST },
   { id: 'bia',         label: 'BIA',         icon: ICON_BIA },
   { id: 'allenamento', labelKey: 'workoutPlanTab', icon: ICON_WORKOUT },
@@ -25,7 +25,8 @@ const TABS = [
 /**
  * Header dashboard cliente — back, tab bar scrollabile, menu overflow azioni
  * (PDF / reset password / elimina). Estratto da ClientDashboard.jsx (RX-07).
- * Senza nessuna azione disponibile (es. staff_readonly senza PDF) il menu ⋮ non c'è.
+ * Il menu ⋮ esiste solo sotto `lg`: da `lg` le stesse azioni stanno nel pannello
+ * riepilogo (ADR-023). Senza nessuna azione disponibile (es. staff_readonly senza PDF) non c'è.
  */
 export function ClientDashboardHeader({
   onBack, tab, onSelectTab, visibleTabIds, terminology,
@@ -90,12 +91,12 @@ export function ClientDashboardHeader({
 
       {/* Divisore */}
       {hasActions && (
-        <div className="w-px self-stretch my-2" style={{ background: 'rgba(255,255,255,0.06)' }} />
+        <div className="w-px self-stretch my-2 lg:hidden" style={{ background: 'rgba(255,255,255,0.06)' }} />
       )}
 
       {/* ⋮ Overflow actions */}
       {hasActions && (
-        <div className="relative shrink-0">
+        <div className="relative shrink-0 lg:hidden">
           <button
             onClick={onToggleActions}
             aria-label="Azioni"

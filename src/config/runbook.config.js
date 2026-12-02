@@ -1428,6 +1428,23 @@ export const RUNBOOK_SUITES = [
         ],
         expected: ['Il banner non copre mai link/bottoni del login, la bottom nav cliente e il logout trainer; da 1024 px resta in basso al centro'],
       },
+      {
+        id: 'TP-096', usId: 'STORY-063', severity: 'important', title: 'Scheda cliente: riepilogo fisso, tab iniziale, CTA e azioni per modulo (1366 e 360 px)',
+        preconditions: 'rankex-dev con le org qa-pt, qa-soccer, qa-lipedema (`npm run qa:dev:seed`): trainer e staff_readonly di ciascuna; in qa-pt un cliente tests_only e uno bia_only (crearlo con profilo "Solo BIA"); in qa-lipedema un paziente con informativa e valutazioni e uno senza informativa.',
+        steps: [
+          'PT tests_only a 1366 px: colonna sinistra sticky (resta ferma scorrendo la tab) con avatar, categoria, rank + media, LV, barra EXP, Campionamenti, Sessioni/sett., profilo, striscia, Monete; nessuna tab "Atleta"; tab iniziale Test; + NUOVO CAMPIONAMENTO nel pannello e non più dentro la tab Test; il ⋮ della testata non c\'è, STAMPA / RESET PASSWORD / ELIMINA sono nel pannello',
+          'PT bia_only: tab iniziale BIA, banner upgrade in cima alla colonna destra, nel pannello + RILEVAMENTO BIA (non + NUOVO CAMPIONAMENTO) e rank BIA',
+          'Soccer: come PT senza profilo né rank BIA, con il ruolo al posto della categoria; tab iniziale Test',
+          'Lipedema: pannello con iniziale, nome, Rilevamenti BIA / Ultima BIA e card Informativa (niente rank, LV, EXP, Monete, avatar); tab iniziale Valutazioni con una card per test (ultimo valore, data o "Mai eseguito"); click su una card → "Storico e trend" sul test; + NUOVA VALUTAZIONE → "Quale test?"; senza informativa il bottone è disattivato; chiusa la visita si torna a Valutazioni',
+          'Oggi → VALUTA su un appuntamento di un paziente Lipedema: si apre la scheda sulla tab Valutazioni; in PT/Soccer (dove VALUTA non compare) APRI apre la scheda sulla prima tab',
+          'A 360 px (PT, Soccer, Lipedema): niente colonna laterale né scroll orizzontale; sopra la tab una testata compatta (iniziale/avatar, nome, rank + LV, barra EXP, CTA primaria; in Lipedema stato informativa) e il menu ⋮ con Esporta PDF / Reset password / Elimina',
+          'STAMPA (pannello a 1366 px, ⋮ a 360 px): PT apre la scelta del tema, Lipedema l\'anteprima report a tabelle; il PDF non contiene il pannello',
+          'ELIMINA (pannello o ⋮): chiede di scrivere il nome; ANNULLA o nome sbagliato → il cliente resta',
+          'staff_readonly (PT, Soccer, Lipedema): nessuna CTA, nessun RESET PASSWORD né ELIMINA; STAMPA presente dove c\'era l\'Esporta PDF; il pannello mostra solo i dati',
+          'Upgrade PT bia_only → completo dal banner: la scheda resta aperta su una tab visibile (nessuna tab vuota)',
+        ],
+        expected: ['Il riepilogo sta nel pannello (da 1024 px colonna sticky, sotto testata compatta) e non nella tab Atleta; la tab iniziale è la prima visibile; CTA e azioni rispettano modulo, profilo e ruolo; ELIMINA chiede sempre il nome'],
+      },
     ],
   },
 ]

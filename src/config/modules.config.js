@@ -392,6 +392,39 @@ export function getCategoriaFromEta(eta) {
   return 'soccer'
 }
 
+// Età (anni compiuti) da cui inizia ogni fascia successiva alla prima: speculare
+// alle soglie di getCategoriaFromEta (verificato da modules.config.test.js)
+const SOCCER_FASCIA_MIN_AGES = { soccer_junior: 10, soccer: 14 }
+
+/** Mesi di preavviso dell'avviso di cambio fascia sulla scheda allievo. */
+export const SOCCER_FASCIA_NOTICE_MONTHS = 3
+
+/**
+ * Prossimo cambio di fascia d'età soccer, se cade entro SOCCER_FASCIA_NOTICE_MONTHS
+ * mesi da `now` (compleanno che porta a 10 o 14 anni). Il giorno stesso del
+ * compleanno la fascia è già cambiata: non rientra.
+ * @param {string} dataNascita — YYYY-MM-DD
+ * @param {Date}   [now]
+ * @returns {{ fascia: string, label: string, date: Date }|null}
+ */
+export function getSoccerFasciaChange(dataNascita, now = new Date()) {
+  const [year, month, day] = String(dataNascita ?? '').slice(0, 10).split('-').map(Number)
+  if (!year || !month || !day) return null
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  // Giorno limitato all'ultimo del mese d'arrivo: 30 nov + 3 mesi = 28/29 feb, non 2 mar
+  const limitMonthEnd = new Date(today.getFullYear(), today.getMonth() + SOCCER_FASCIA_NOTICE_MONTHS + 1, 0)
+  const limit = new Date(limitMonthEnd.getFullYear(), limitMonthEnd.getMonth(), Math.min(today.getDate(), limitMonthEnd.getDate()))
+
+  for (const group of SOCCER_AGE_GROUPS) {
+    const minAge = SOCCER_FASCIA_MIN_AGES[group.value]
+    if (!minAge) continue
+    const date = new Date(year + minAge, month - 1, day)
+    if (date > today && date <= limit) return { fascia: group.value, label: group.label, date }
+  }
+  return null
+}
+
 /**
  * Categoria con cui valutare il cliente oggi.
  * Per il soccer la fascia dipende dall'età attuale, non da quella alla creazione:

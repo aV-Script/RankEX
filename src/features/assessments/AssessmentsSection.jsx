@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useId, useRef } from 'react'
-import { Button, EmptyState, Modal, SectionLabel } from '../../components/ui'
-import { buildTestHistory, buildTrendSeries, byMostRecent, isValidAssessment, getLatestValidByTest, ASSESSMENT_OUTCOME } from '../../utils/lipedema'
+import { Button, EmptyState, SectionLabel } from '../../components/ui'
+import { buildTestHistory, buildTrendSeries, byMostRecent, isValidAssessment, ASSESSMENT_OUTCOME } from '../../utils/lipedema'
 import { LIPEDEMA_TESTS, LIPEDEMA_TEST_ORDER } from '../../config/lipedemaTests.config'
 import { formatAssessmentPrimary, formatAssessmentSetup } from './assessmentRegistry'
 import { ICON_TEST }              from '../client/client-dashboard/clientDashboardIcons'
@@ -10,22 +10,24 @@ import { VoidAssessmentDialog }   from './VoidAssessmentDialog'
 import { DeltaText, ComparisonNote } from './DeltaText'
 import { AssessmentTrendChart }  from './AssessmentTrendChart'
 import { PrivacyNoticeBanner, PRIVACY_BANNER_ID } from './PrivacyNotice'
-import { formatDateTime, formatShortDate, getSameDayDatesForTest } from './assessmentFormat'
+import { AssessmentTestPicker }  from './AssessmentTestPicker'
+import { formatDateTime, getSameDayDatesForTest } from './assessmentFormat'
 
 const PLACEHOLDER_COUNT = 3
 
 const TAB_KEYS = { next: 'ArrowRight', previous: 'ArrowLeft', first: 'Home', last: 'End' }
 
 /**
- * Tab "Valutazioni" della dashboard paziente (modulo lipedema): un test alla
+ * Tab "Storico e trend" della dashboard paziente (modulo lipedema): un test alla
  * volta (selettore a schede), con grafico di andamento e storico dalla più
  * recente, delta neutro e stati speciali (ADR-011/012/019).
  * Le annullate sono visibili di default, barrate, con un toggle per nasconderle.
  * "+ NUOVA VALUTAZIONE" chiede quale test (solo se ce n'è più d'uno):
- * `onNewAssessment(testId)`.
+ * `onNewAssessment(testId)`. `initialTestId`: test mostrato all'apertura (click
+ * sulla card del test nella tab Valutazioni).
  */
 export function AssessmentsSection({
-  assessmentsState, needsPrivacyNotice, readonly, terminology,
+  assessmentsState, needsPrivacyNotice, readonly, terminology, initialTestId = null,
   onNewAssessment, onCorrect, onRequestPrivacyNotice,
 }) {
   const { assessments, isLoading, loadError, reload, handleVoidAssessment } = assessmentsState
@@ -33,7 +35,7 @@ export function AssessmentsSection({
   const [detailEntry,  setDetailEntry]  = useState(null)
   const [voidTarget,   setVoidTarget]   = useState(null)
   const [showPicker,   setShowPicker]   = useState(false)
-  const [selectedTestId, setSelectedTestId] = useState(null)
+  const [selectedTestId, setSelectedTestId] = useState(initialTestId)
   const tabsId = useId()
 
   // Test mostrato: la scelta dell'utente, altrimenti (derivato, non salvato) quello
@@ -129,7 +131,7 @@ export function AssessmentsSection({
           <EmptyState
             icon={ICON_TEST}
             title={`Nessuna ${terminology.assessment.toLowerCase()}`}
-            description={`Registra la prima ${terminology.assessment.toLowerCase()} di questo ${terminology.client.toLowerCase()}.`}
+            description="L'andamento compare dalla prima registrazione."
             action={canCreate ? { label: `+ NUOVA ${terminology.assessment.toUpperCase()}`, onClick: handleRequestNew } : undefined}
           />
         )}
@@ -162,7 +164,7 @@ export function AssessmentsSection({
         />
       )}
       {showPicker && (
-        <TestPicker assessments={assessments} onPick={handlePickTest} onClose={() => setShowPicker(false)} />
+        <AssessmentTestPicker assessments={assessments} onPick={handlePickTest} onClose={() => setShowPicker(false)} />
       )}
       {voidTarget && (
         <VoidAssessmentDialog
@@ -291,37 +293,6 @@ function HistoryRow({ entry, sameDayDates, onOpen }) {
         <span className="font-body text-[12px]" style={{ color: 'var(--rx-text-muted)' }}>Motivo: {assessment.voidReason}</span>
       )}
     </button>
-  )
-}
-
-/** "Quale test?": un bottone per test implementato, con l'ultima esecuzione valida */
-function TestPicker({ assessments, onPick, onClose }) {
-  const latest = getLatestValidByTest(assessments)
-  return (
-    <Modal title="Quale test?" onClose={onClose}>
-      <div className="flex flex-col gap-2">
-        {LIPEDEMA_TEST_ORDER.map(testId => {
-          const test = LIPEDEMA_TESTS[testId]
-          return (
-            <button
-              key={testId}
-              type="button"
-              onClick={() => onPick(testId)}
-              className="w-full min-h-[56px] text-left rounded-[4px] px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer bg-transparent transition-colors hover:bg-white/[.03]"
-              style={{ border: '1px solid var(--rx-border)' }}
-            >
-              <span className="flex flex-col min-w-0">
-                <span className="font-display font-bold text-[13px] text-white">{test.shortName}</span>
-                <span className="font-body text-[12px] truncate" style={{ color: 'var(--rx-text-muted)' }}>{test.name}</span>
-              </span>
-              <span className="font-body text-[12px] shrink-0" style={{ color: 'var(--rx-text-muted)' }}>
-                {latest[testId] ? `Ultima: ${formatShortDate(latest[testId].performedAt)}` : 'Mai eseguito'}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-    </Modal>
   )
 }
 

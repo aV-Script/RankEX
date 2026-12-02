@@ -3,6 +3,7 @@ import {
   getSelectableModuleOptions,
   IS_LIPEDEMA_SELECTABLE,
   getCategoriaFromEta,
+  getSoccerFasciaChange,
   resolveCategoria,
   getModule,
   getTerminology,
@@ -457,5 +458,54 @@ describe('resolveCategoria', () => {
 
   it("le categorie personal training non cambiano con l'età", () => {
     expect(resolveCategoria({ categoria: 'athlete', dataNascita: '1960-01-01' })).toBe('athlete')
+  })
+})
+
+// ── Sprint #25 voce 8 — avviso cambio fascia soccer ───────────────────────────
+describe('getSoccerFasciaChange', () => {
+  const NOW = new Date(2026, 11, 2) // 2 dicembre 2026
+
+  it('fine mese: dal 30 nov il limite è il 28 feb, non il 2 mar', () => {
+    const nov30 = new Date(2026, 10, 30)
+    expect(getSoccerFasciaChange('2017-02-28', nov30)?.fascia).toBe('soccer_junior')
+    expect(getSoccerFasciaChange('2017-03-01', nov30)).toBeNull()
+  })
+
+  it('compleanno dei 10 anni tra 2 mesi: avviso verso Esordienti', () => {
+    const change = getSoccerFasciaChange('2017-02-02', NOW)
+    expect(change.fascia).toBe('soccer_junior')
+    expect(change.label).toBe('Esordienti')
+    expect(change.date).toEqual(new Date(2027, 1, 2))
+  })
+
+  it('compleanno dei 14 anni tra 2 mesi: avviso verso Senior', () => {
+    expect(getSoccerFasciaChange('2013-02-02', NOW).fascia).toBe('soccer')
+  })
+
+  it('esattamente 3 mesi: incluso; oltre: assente', () => {
+    expect(getSoccerFasciaChange('2017-03-02', NOW)).not.toBeNull()
+    expect(getSoccerFasciaChange('2017-03-03', NOW)).toBeNull()
+  })
+
+  it('il giorno del compleanno la fascia è già cambiata: nessun avviso', () => {
+    expect(getSoccerFasciaChange('2016-12-02', NOW)).toBeNull()
+  })
+
+  it('già Senior o lontano dal cambio: nessun avviso', () => {
+    expect(getSoccerFasciaChange('2008-12-15', NOW)).toBeNull()
+    expect(getSoccerFasciaChange('2018-06-01', NOW)).toBeNull()
+  })
+
+  it('data di nascita assente o non valida: nessun avviso', () => {
+    expect(getSoccerFasciaChange(undefined, NOW)).toBeNull()
+    expect(getSoccerFasciaChange('boh', NOW)).toBeNull()
+  })
+
+  it('il cambio avvisato coincide con getCategoriaFromEta', () => {
+    const born = new Date(NOW.getFullYear() - 9, 1, 2)
+    const birth = `${born.getFullYear()}-02-02`
+    const change = getSoccerFasciaChange(birth, NOW)
+    expect(getCategoriaFromEta(9)).not.toBe(change.fascia)
+    expect(getCategoriaFromEta(10)).toBe(change.fascia)
   })
 })

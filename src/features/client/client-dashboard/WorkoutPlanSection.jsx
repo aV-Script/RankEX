@@ -9,7 +9,7 @@ import { updateWorkoutPlanUseCase }      from '../../../usecases/updateWorkoutPl
 import { deleteWorkoutPlanUseCase }      from '../../../usecases/deleteWorkoutPlanUseCase'
 import { useToast }                      from '../../../hooks/useToast'
 import { normalizePlanDays }             from '../../../utils/workoutPlans'
-import { byGender }                    from '../../../config/modules.config'
+import { byGender, capitalize }        from '../../../config/modules.config'
 import { PlanProgress }                  from './PlanProgress'
 
 /**
@@ -110,6 +110,11 @@ export function WorkoutPlanSection({ orgId, clientId, color, readonly, hasGamifi
     setActiveDay(0)
   }
 
+  const handleNewPlan = () => {
+    setEditing(null)
+    setView('form')
+  }
+
   const handleBack = () => {
     setView('read')
     setEditing(null)
@@ -156,7 +161,7 @@ export function WorkoutPlanSection({ orgId, clientId, color, readonly, hasGamifi
                 </button>
               )}
               <button
-                onClick={() => { setEditing(null); setView('form') }}
+                onClick={handleNewPlan}
                 className="text-[11px] font-display px-3 py-1.5 rounded-[3px] cursor-pointer border transition-all hover:opacity-80"
                 style={{ color, borderColor: color + '55', background: color + '11' }}
               >
@@ -176,8 +181,9 @@ export function WorkoutPlanSection({ orgId, clientId, color, readonly, hasGamifi
           <EmptyState
             color={color}
             icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="6" y1="20" x2="18" y2="20"/></svg>}
-            title={`${byGender(planGender, 'Nessun', 'Nessuna')} ${planShort} ${byGender(planGender, 'attivo', 'attiva')}`}
-            description={`Crea ${byGender(planGender, 'un', 'una')} ${planShort} per ${byGender(planGender, 'assegnarlo', 'assegnarla')} a questo ${terminology.client.toLowerCase()}.`}
+            title={`${byGender(planGender, 'Nessun', 'Nessuna')} ${planShort}`}
+            description={`${capitalize(terminology.theClient)} non ha ${byGender(planGender, 'un', 'una')} ${planShort} ${byGender(planGender, 'attivo', 'attiva')}.`}
+            action={readonly ? undefined : { label: `+ ${byGender(planGender, 'NUOVO', 'NUOVA')} ${planShort.toUpperCase()}`, onClick: handleNewPlan }}
           />
         )}
 

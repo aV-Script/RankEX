@@ -250,6 +250,9 @@ function variantStyles(variant, accentColor) {
   }[variant]
 }
 
+// Touch target minimo (px) di ogni bottone
+const BUTTON_MIN_HEIGHT = 44
+
 export function Button({ variant = 'secondary', size = 'md', padding: customPadding, loading, disabled, accentColor = 'var(--rx-accent)', className = '', children, ...props }) {
   const padding = customPadding ?? (size === 'sm' ? '8px 14px' : '12px 16px')
   return (
@@ -265,6 +268,7 @@ export function Button({ variant = 'secondary', size = 'md', padding: customPadd
         ...variantStyles(variant, accentColor),
         borderRadius: '3px',
         padding,
+        minHeight: BUTTON_MIN_HEIGHT,
       }}
       {...props}
     >

@@ -534,3 +534,12 @@ describe('Lipedema — valutazioni e informativa (ADR-014 rischio #3)', () => {
     expect(clientLipedema.LOCAL_TIME_ZONE).toBe(serverTimezone.LOCAL_TIME_ZONE)
   })
 })
+
+describe('COINS_PER_SESSION — nota di CloseSessionModal vs chiudiSessione', () => {
+  it('la costante client è uguale a quella della callable', () => {
+    const source = readFileSync(new URL('../../../functions/src/callable/chiudiSessione.js', import.meta.url), 'utf8')
+    const match  = source.match(/const COINS_PER_SESSION\s*=\s*(\d+)/)
+    expect(match).not.toBeNull()
+    expect(clientConst.COINS_PER_SESSION).toBe(Number(match[1]))
+  })
+})

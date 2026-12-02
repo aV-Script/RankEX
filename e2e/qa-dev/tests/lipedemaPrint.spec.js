@@ -108,8 +108,8 @@ test('PDF A4: 2 pagine, margine su entrambe, BIA intera su una pagina', async ({
   await page.reload()
   await openClient(page, PATIENT_NAME)
 
-  await page.getByRole('button', { name: 'Azioni', exact: true }).click()
-  await page.getByRole('button', { name: /esporta pdf/i }).click()
+  // Da lg le azioni stanno nel pannello riepilogo (STORY-063): il menu ⋮ non c'è
+  await page.getByRole('button', { name: 'STAMPA', exact: true }).click()
   await expect(page.getByText(/ANTEPRIMA PDF/)).toBeVisible()
 
   // Layout come in stampa: larghezza A4, regole @media print attive

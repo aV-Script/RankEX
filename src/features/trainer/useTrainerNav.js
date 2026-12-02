@@ -15,7 +15,7 @@ export function useTrainerNav() {
   const [page,      setPage]      = useState('clients')
   const [navParams, setNavParams] = useState(null)
   const [navKey,    setNavKey]    = useState(0)
-  const { selectedClient } = useTrainerState()
+  const { selectedClient, selectedClientTab } = useTrainerState()
   const dispatch           = useTrainerDispatch()
 
   const navigateTo = useCallback((newPage, params = null) => {
@@ -25,13 +25,14 @@ export function useTrainerNav() {
     dispatch({ type: ACTIONS.DESELECT_CLIENT })
   }, [dispatch])
 
-  const selectClient = useCallback((client) => {
-    dispatch({ type: ACTIONS.SELECT_CLIENT, payload: client })
+  // `options.initialTab`: tab con cui aprire la scheda (se non visibile ripiega sulla prima, resolveActiveTab)
+  const selectClient = useCallback((client, { initialTab } = {}) => {
+    dispatch({ type: ACTIONS.SELECT_CLIENT, payload: client, initialTab })
   }, [dispatch])
 
   const deselectClient = useCallback(() => {
     dispatch({ type: ACTIONS.DESELECT_CLIENT })
   }, [dispatch])
 
-  return { page, navKey, navParams, selectedClient, navigateTo, selectClient, deselectClient }
+  return { page, navKey, navParams, selectedClient, selectedClientTab, navigateTo, selectClient, deselectClient }
 }

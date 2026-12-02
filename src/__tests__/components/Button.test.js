@@ -28,3 +28,9 @@ describe('Button — cursore', () => {
     expect(cls).not.toContain('cursor-pointer')
   })
 })
+
+describe('Button — touch target (STORY-058)', () => {
+  it.each(['md', 'sm'])('altezza minima 44 px con size %s', size => {
+    expect(Button({ children: 'X', size }).props.style.minHeight).toBe(44)
+  })
+})

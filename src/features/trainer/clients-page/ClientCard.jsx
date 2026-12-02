@@ -3,13 +3,14 @@ import { useTrainerState }                             from '../../../context/Tr
 import { getModule, PLAYER_ROLES, SOCCER_AGE_GROUPS }  from '../../../config/modules.config'
 import { getCategoriaById }                            from '../../../constants'
 import { calcBiaScore, getBiaRankFromScore }           from '../../../utils/bia'
+import { getProfileCategory }                          from '../../../constants/bia'
 import { calcAge }                                     from '../../../utils/validation'
 import { useClientRank }                               from '../../../hooks/useClientRank'
 import { Badge }                                       from '../../../components/ui'
 
 export const ClientCard = memo(function ClientCard({ client, onSelect }) {
   const { moduleType }  = useTrainerState()
-  const { isSoccer, hasRank, hasGamification, hasCategories, hasPlayerRoles } = getModule(moduleType)
+  const { isSoccer, hasRank, hasGamification, hasCategories, hasPlayerRoles, hasPercentileTests } = getModule(moduleType)
   const { color: rankColor } = useClientRank(client)
 
   const profileType = client.profileType ?? 'tests_only'
@@ -21,6 +22,11 @@ export const ClientCard = memo(function ClientCard({ client, onSelect }) {
   const fasciaObj = isSoccer && client.categoria !== 'soccer'
     ? SOCCER_AGE_GROUPS.find(g => g.value === client.categoria)
     : null
+
+  const age      = calcAge(client.dataNascita)
+  // bia_only non fa test: niente riga "Nessun test"
+  const showsTests = hasPercentileTests && getProfileCategory(profileType).hasTests
+  const lastTest   = showsTests ? client.campionamenti?.[0]?.date : null
 
   const xp     = client.xp     ?? 0
   const xpNext = client.xpNext ?? 500
@@ -51,6 +57,16 @@ export const ClientCard = memo(function ClientCard({ client, onSelect }) {
         <span className="font-display font-bold text-[15px] text-white truncate leading-tight">
           {client.name}
         </span>
+
+        {/* Età e, nei moduli con test percentili, data dell'ultimo campionamento */}
+        {(age !== null || showsTests) && (
+          <span className="font-body text-[11px] text-white/40 truncate">
+            {[
+              age !== null && `${age} anni`,
+              showsTests && (lastTest ? `Ultimo test ${lastTest}` : 'Nessun test'),
+            ].filter(Boolean).join(' · ')}
+          </span>
+        )}
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* Livello */}

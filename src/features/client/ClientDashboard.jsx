@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo, lazy, Suspense } from 'react'
 import { useClientRank }                    from '../../hooks/useClientRank'
 import { useReadonly }                       from '../../context/ReadonlyContext'
 import { useTrainerState }                   from '../../context/TrainerContext'
-import { StatsSection }                      from '../../components/ui'
+import { StatsSection, WarningNote }         from '../../components/ui'
 import { ActivityLog }                       from '../../components/ui'
 import { StatsChart }                        from './StatsChart'
 import { DeleteDialog }                      from './client-dashboard/DeleteDialog'
@@ -25,20 +25,24 @@ import { getCategoriaById, CATEGORIE }       from '../../constants'
 import { calcBiaScore, getBiaRankFromScore } from '../../utils/bia'
 import { calcAge }                           from '../../utils/validation'
 import { resetPassword }                     from '../../firebase/services/auth'
-import { bySessionGender, PLAYER_ROLES, getModule, capitalize } from '../../config/modules.config'
+import { bySessionGender, PLAYER_ROLES, getModule, capitalize, getSoccerFasciaChange } from '../../config/modules.config'
 import { TrophiesSection }                   from './client-dashboard/TrophiesSection'
 import { useBadges }                         from '../../hooks/useBadges'
 import { getAuth }                           from 'firebase/auth'
 import app                                   from '../../firebase/config'
 import { PrintPickerModal }                  from '../../components/common/PrintPickerModal'
 import { ClientDashboardHeader }             from './client-dashboard/ClientDashboardHeader'
-import { getVisibleTabIds }                  from './client-dashboard/dashboardTabs'
-import { AtletaTab }                         from './client-dashboard/AtletaTab'
+import { getVisibleTabIds, resolveActiveTab, ASSESSMENTS_TAB_ID, STORICO_TAB_ID } from './client-dashboard/dashboardTabs'
+import { getPrimaryAction, PRIMARY_ACTION }  from './client-dashboard/dashboardSummary'
+import { ClientSummaryPanel }                from './client-dashboard/ClientSummaryPanel'
 import { ErrorBoundary }                     from '../../components/common/ErrorBoundary'
 import { ChartErrorFallback }                from '../../components/common/ChartErrorFallback'
 import { useAssessments }                    from '../../hooks/useAssessments'
 import { usePrivacyNotice }                  from '../assessments/usePrivacyNotice'
 import { AssessmentsSection }                from '../assessments/AssessmentsSection'
+import { AssessmentTestCards }               from '../assessments/AssessmentTestCards'
+import { AssessmentTestPicker }              from '../assessments/AssessmentTestPicker'
+import { LIPEDEMA_TEST_ORDER }               from '../../config/lipedemaTests.config'
 import { ASSESSMENT_UI }                     from '../assessments/assessmentRegistry'
 import { buildVisitProgress, getNextVisitTestId } from '../assessments/assessmentVisit'
 import { PrivacyNoticeBanner, PrivacyNoticeModal, PRIVACY_BANNER_ID } from '../assessments/PrivacyNotice'
@@ -58,13 +62,15 @@ const ClientReportPrint = lazy(() =>
 
 
 /**
- * Dashboard cliente vista trainer — layout:
- *   header full-width (← Clienti | rank | azioni)
+ * Dashboard cliente vista trainer — layout (ADR-023):
+ *   header full-width (← Clienti | tab bar | ⋮ azioni, solo sotto lg)
  *   ─────────────────────────────────────────────
- *   LEFT panel  │  RIGHT panel
- *   avatar+dati │  stat tiles + tab nav + contenuto
+ *   da lg:   ClientSummaryPanel sticky (320 px) │ banner + contenuto della tab
+ *   sotto lg: ClientSummaryPanel compatto sopra banner + contenuto della tab
+ * `initialTab`: tab con cui aprire la scheda (es. VALUTA dal pannello Oggi); se non
+ * è visibile per questo modulo/profilo vale la prima visibile.
  */
-export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDelete, onClientUpdated }) {
+export function ClientDashboard({ client, orgId, initialTab = null, onBack, onCampionamento, onDelete, onClientUpdated }) {
   const { rankObj: testRankObj } = useClientRank(client)
   const { userRole, userName, terminology, moduleType } = useTrainerState()
   const readonly      = useReadonly()
@@ -79,7 +85,9 @@ export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDele
     : '#0fd65a'
 
   const [view,         setView]        = useState('dashboard')
-  const [activeTab,    setActiveTab]   = useState(null)
+  const [activeTab,    setActiveTab]   = useState(initialTab)
+  const [showTestPicker, setShowTestPicker] = useState(false)
+  const [historyTestId, setHistoryTestId] = useState(null)
   const [showDelete,      setShowDelete]      = useState(false)
   const [isDeleting,      setIsDeleting]      = useState(false)
   const [showReport,      setShowReport]      = useState(false)
@@ -131,6 +139,12 @@ export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDele
     ? PLAYER_ROLES.find(r => r.value === client.ruolo) ?? null
     : null
 
+  // Solo soccer: fascia d'età in cambio nei prossimi mesi (test e tabelle cambiano)
+  const fasciaChange = useMemo(
+    () => (capabilities.isSoccer ? getSoccerFasciaChange(client.dataNascita) : null),
+    [capabilities.isSoccer, client.dataNascita]
+  )
+
   const prevStats = client.campionamenti?.[1]?.stats ?? null
   const campCount = client.campionamenti?.length ?? 0
 
@@ -150,8 +164,13 @@ export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDele
 
   const AssessmentForm = assessmentDraft ? ASSESSMENT_UI[assessmentDraft.testId]?.Form : null
 
-  const defaultTab = 'atleta'
-  const tab        = activeTab ?? defaultTab
+  // Tab iniziale = prima visibile; ricade sulla prima anche se la tab scelta sparisce (upgrade di profilo)
+  const tab = resolveActiveTab(activeTab, visibleTabIds)
+  const primaryAction = getPrimaryAction(capabilities, { hasTests, profileType, readonly })
+  // Valutazioni: senza storico il form non saprebbe cosa precompilare (come il bottone dello Storico); BIA: serve l'informativa
+  const isPrimaryActionDisabled =
+    (primaryAction === PRIMARY_ACTION.VALUTAZIONE && (needsPrivacyNotice || assessmentsState.isLoading || Boolean(assessmentsState.loadError))) ||
+    (primaryAction === PRIMARY_ACTION.BIA && needsPrivacyNotice)
 
   const handleDelete = useCallback(async () => {
     if (isDeleting) return
@@ -185,7 +204,17 @@ export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDele
   const handleSelectTab = useCallback((id) => {
     guardLeave(() => {
       setView('dashboard')
+      setHistoryTestId(null)
       setActiveTab(id)
+    })
+  }, [guardLeave])
+
+  // Click sulla card di un test (tab Valutazioni): "Storico e trend" su quel test
+  const handleOpenTestHistory = useCallback((testId) => {
+    guardLeave(() => {
+      setView('dashboard')
+      setHistoryTestId(testId)
+      setActiveTab(STORICO_TAB_ID)
     })
   }, [guardLeave])
 
@@ -280,6 +309,21 @@ export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDele
 
   const handleOpenPrivacyModal = useCallback(() => setShowPrivacyModal(true), [])
 
+  const handlePickAssessmentTest = useCallback((testId) => {
+    setShowTestPicker(false)
+    handleNewAssessment(testId)
+  }, [handleNewAssessment])
+
+  // CTA primaria del pannello (decisa da getPrimaryAction): apre il form a schermo intero
+  const handlePrimaryAction = useCallback(() => {
+    if (primaryAction === PRIMARY_ACTION.CAMPIONAMENTO) setView('campionamento')
+    else if (primaryAction === PRIMARY_ACTION.BIA) setView('bia')
+    else if (primaryAction === PRIMARY_ACTION.VALUTAZIONE) {
+      if (LIPEDEMA_TEST_ORDER.length === 1) handleNewAssessment(LIPEDEMA_TEST_ORDER[0])
+      else setShowTestPicker(true)
+    }
+  }, [primaryAction, handleNewAssessment])
+
   const handlePrivacyMissingForClient = useCallback(() => {
     handlePrivacyNoticeMissing(client)
   }, [handlePrivacyNoticeMissing, client])
@@ -345,13 +389,48 @@ export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDele
           onDirtyChange={setHasUnsavedChanges}
         />
       )}
-      <div className={`flex-1 flex flex-col min-w-0 ${view !== 'dashboard' ? 'hidden' : ''}`}>
+      <div className={`flex-1 min-w-0 flex flex-col lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start ${view !== 'dashboard' ? 'hidden' : ''}`}>
+
+        <ClientSummaryPanel
+          client={client}
+          orgId={orgId}
+          capabilities={capabilities}
+          terminology={terminology}
+          profileType={profileType}
+          campCount={campCount}
+          rankObj={rankObj}
+          biaRankObj={biaRankObj}
+          ruoloObj={ruoloObj}
+          categoriaObj={categoriaObj}
+          primaryAction={primaryAction}
+          isPrimaryActionDisabled={isPrimaryActionDisabled}
+          onPrimaryAction={handlePrimaryAction}
+          canExportPdf={canExportPdf}
+          canResetPassword={canResetPassword}
+          canDelete={!readonly}
+          onExportPdf={handleExportPdf}
+          onResetPassword={handleResetPasswordFromMenu}
+          onRequestDelete={handleRequestDelete}
+          readonly={readonly}
+          onRequestPrivacyNotice={handleOpenPrivacyModal}
+        />
+
+        <div className="flex flex-col min-w-0">
 
         {/* Banner upgrade — solo per bia_only (manca i test); il caso tests_only è gestito nel tab BIA.
             Nascosto in readonly: l'upgrade scrive sul profilo del cliente (BUG-006) */}
         {!readonly && capabilities.hasProfileTypes && profileType === 'bia_only' && (
           <div className="px-4 pt-3">
             <UpgradeCategoryBanner client={client} color={brandGreen} onUpgrade={handleUpgradeProfile} />
+          </div>
+        )}
+
+        {fasciaChange && (
+          <div className="px-4 pt-3">
+            <WarningNote>
+              Dal {fasciaChange.date.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })} {client.name} passa
+              alla fascia {fasciaChange.label}: cambiano i test e le tabelle dei percentili.
+            </WarningNote>
           </div>
         )}
 
@@ -372,31 +451,25 @@ export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDele
         <div className="flex-1 pb-24">
         <div key={tab} className="rx-animate-in">
 
-          {tab === 'atleta' && (
-            <AtletaTab
-              client={client}
-              orgId={orgId}
-              campCount={campCount}
-              rankObj={rankObj}
-              ruoloObj={ruoloObj}
-              categoriaObj={categoriaObj}
-              profileType={profileType}
-              biaRankObj={biaRankObj}
-              capabilities={capabilities}
-              terminology={terminology}
-              readonly={readonly}
-              assessmentsState={assessmentsState}
-              onViewAssessments={() => handleSelectTab('valutazioni')}
-              onRequestPrivacyNotice={handleOpenPrivacyModal}
-            />
+          {tab === ASSESSMENTS_TAB_ID && capabilities.hasAssessments && (
+            <>
+              {/* Da lg l'informativa sta nel pannello; sotto lg il pannello ne mostra solo lo stato */}
+              {needsPrivacyNotice && (
+                <div className="px-4 pt-6 lg:hidden">
+                  <PrivacyNoticeBanner readonly={readonly} terminology={terminology} onRegister={handleOpenPrivacyModal} />
+                </div>
+              )}
+              <AssessmentTestCards assessmentsState={assessmentsState} terminology={terminology} onOpenTest={handleOpenTestHistory} />
+            </>
           )}
 
-          {tab === 'valutazioni' && capabilities.hasAssessments && (
+          {tab === STORICO_TAB_ID && capabilities.hasAssessments && (
             <AssessmentsSection
               assessmentsState={assessmentsState}
               needsPrivacyNotice={needsPrivacyNotice}
               readonly={readonly}
               terminology={terminology}
+              initialTestId={historyTestId}
               onNewAssessment={handleNewAssessment}
               onCorrect={handleCorrectAssessment}
               onRequestPrivacyNotice={handleOpenPrivacyModal}
@@ -406,18 +479,7 @@ export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDele
           {tab === 'test' && hasTests && (
             <section className="px-4 pt-6">
               <div className="rounded-[4px] p-5 rx-card">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="font-display text-[11px] font-semibold tracking-[3px] uppercase" style={{ color: 'var(--rx-accent)' }}>◈ Status</div>
-                  {!readonly && (
-                    <button
-                      onClick={() => setView('campionamento')}
-                      className="font-display text-[10px] tracking-[1px] px-3 py-1.5 rounded-[3px] border cursor-pointer transition-all"
-                      style={{ color: 'var(--rx-accent)', borderColor: 'color-mix(in srgb, var(--rx-accent) 33%, transparent)', background: 'color-mix(in srgb, var(--rx-accent) 7%, transparent)' }}
-                    >
-                      + CAMPIONAMENTO
-                    </button>
-                  )}
-                </div>
+                <div className="font-display text-[11px] font-semibold tracking-[3px] uppercase mb-4" style={{ color: 'var(--rx-accent)' }}>◈ Status</div>
                 <StatsSection stats={client.stats} prevStats={prevStats} color={brandGreen} categoria={client.categoria} pentagonSize={160} rankObj={rankObj} />
                 {(client.campionamenti?.length ?? 0) > 0 && (
                   <div className="mt-6">
@@ -523,9 +585,13 @@ export function ClientDashboard({ client, orgId, onBack, onCampionamento, onDele
 
         </div>
         </div>
+        </div>
       </div>
 
 
+      {showTestPicker && (
+        <AssessmentTestPicker assessments={assessmentsState.assessments} onPick={handlePickAssessmentTest} onClose={() => setShowTestPicker(false)} />
+      )}
       {showDelete && (
         <DeleteDialog clientName={client.name} clientLabel={terminology.client} capabilities={capabilities} terminology={terminology} isDeleting={isDeleting} onConfirm={handleDelete} onCancel={() => setShowDelete(false)} />
       )}

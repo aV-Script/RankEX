@@ -5,9 +5,10 @@
  * in layoutHelpers.js, il pannello di `clientNotificationsLayout.spec.js` raggiunge la campana da Calendario,
  * qui il pannello si apre dalla Home con "Vedi tutte".
  *
- * Precondizione QA (`npm run qa:dev:seed` lanciato): cliente/allievo di base con primo accesso fatto,
- * >= 1 slot pianificato da oggi (`qa-seed-slot-upcoming-1`) e >= 1 notifica non letta (`qa-seed-notif-*`
- * tra le 2 mostrate nella Home). Se mancano la spec fallisce con un messaggio che lo dice (non salta).
+ * Precondizione QA (`npm run qa:dev:seed` lanciato): cliente/allievo di base con primo accesso fatto e
+ * >= 1 notifica non letta (`qa-seed-notif-*` tra le 2 mostrate nella Home). Lo slot futuro per PROSSIMA lo crea
+ * il global setup (createE2EFixtures, `e2eMarker` E2E-slot-<runId>, oggi + 2 giorni) e lo cancella il teardown:
+ * non dipende piu' dallo slot del seed, che scade. Se manca la notifica la spec fallisce con un messaggio che lo dice.
  * La spec NON segna nulla come letto e non modifica dati.
  */
 import { test, expect } from '../fixtures.js'
@@ -25,7 +26,7 @@ const PENTAGON_NODE_COUNT = 5
 /** Indice del nodo Calendario nel pentagono (PENTAGON_SECTIONS: test, trofei, calendario, scheda, profilo) */
 const CALENDAR_NODE_INDEX = 2
 
-const PRECONDITION_HINT = 'precondizione QA mancante (slot futuro e >= 1 notifica non letta nella Home): rilancia npm run qa:dev:seed'
+const PRECONDITION_HINT = 'precondizione QA mancante (slot futuro E2E creato dal global setup, o >= 1 notifica non letta nella Home): rilancia npm run qa:dev:seed'
 
 /**
  * Terminologia attesa in Home per modulo: STRISCIA "<sessioni> di fila", titolo di PROSSIMA col genere giusto.

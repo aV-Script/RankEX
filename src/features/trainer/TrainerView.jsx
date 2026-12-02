@@ -38,7 +38,7 @@ export default function TrainerView({ user, profile, org, terminology }) {
 }
 
 function TrainerLayout({ user, orgId }) {
-  const { page, navKey, navParams, selectedClient, navigateTo, deselectClient } = useTrainerNav()
+  const { page, navKey, navParams, selectedClient, selectedClientTab, navigateTo, deselectClient } = useTrainerNav()
   const {
     clients, isLoading, fetchError,
     fetchClients,
@@ -60,6 +60,7 @@ function TrainerLayout({ user, orgId }) {
           <ClientDashboard
             client={selectedClient}
             orgId={orgId}
+            initialTab={selectedClientTab}
             onBack={deselectClient}
             onCampionamento={handleCampionamento}
             onDelete={handleDeleteClient}

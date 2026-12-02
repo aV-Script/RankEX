@@ -193,6 +193,16 @@ test('staff_readonly vede le valutazioni senza azioni', async ({ openAs }) => {
   await expect(detail.getByRole('button', { name: 'ANNULLA VALUTAZIONE' })).toHaveCount(0)
 })
 
+test('card di un test: apre "Storico e trend" su quel test (STORY-063)', async ({ openAs }) => {
+  const page = await openAs('lipedema-trainer')
+  await openClient(page, PATIENT_NAME)
+  // Tab iniziale VALUTAZIONI: una card per test
+  await expect(page.locator('header').getByRole('button', { name: /^valutazioni$/i })).toHaveAttribute('aria-current', 'page')
+  await page.getByRole('button', { name: /^Handgrip/ }).click()
+  await expect(page.getByRole('tab', { name: 'Handgrip', exact: true })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('header').getByRole('button', { name: /^storico e trend$/i })).toHaveAttribute('aria-current', 'page')
+})
+
 test('tab della scheda paziente: "Esercizi" e nessun "Allenamento" (STORY-059)', async ({ openAs }) => {
   const page = await openAs('lipedema-trainer')
   await openClient(page, PATIENT_NAME)
@@ -203,8 +213,12 @@ test('tab della scheda paziente: "Esercizi" e nessun "Allenamento" (STORY-059)',
 
 // ── helper ────────────────────────────────────────────────────────────────────
 
-/** Scheda di un test nella tab VALUTAZIONI (selettore a schede, ADR-019) */
+/**
+ * Scheda di un test nella tab "Storico e trend" (selettore a schede, ADR-019): la tab VALUTAZIONI
+ * mostra una card per test (STORY-063). Dopo il salvataggio la scheda torna a VALUTAZIONI.
+ */
 async function openTestTab(page, shortName) {
+  await page.locator('header').getByRole('button', { name: /^storico e trend$/i }).click()
   await page.getByRole('tab', { name: shortName, exact: true }).click()
 }
 

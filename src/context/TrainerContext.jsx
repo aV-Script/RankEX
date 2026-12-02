@@ -10,6 +10,7 @@ export const ACTIONS = Object.freeze({
 // ── Stato iniziale ────────────────────────────────────────────────────────────
 const initialState = {
   selectedClient: null,
+  selectedClientTab: null,
   // Info org — popolate dal Provider
   orgId:       null,
   moduleType:  null,
@@ -22,13 +23,15 @@ const initialState = {
 }
 
 // ── Reducer ───────────────────────────────────────────────────────────────────
-function reducer(state, { type, payload }) {
+// `initialTab` (opzionale) = tab con cui aprire la scheda del cliente; le SELECT_CLIENT
+// senza (aggiornamenti ottimistici dello stesso cliente) non lo toccano.
+export function trainerReducer(state, { type, payload, initialTab }) {
   switch (type) {
     case ACTIONS.SELECT_CLIENT:
-      return { ...state, selectedClient: payload }
+      return { ...state, selectedClient: payload, selectedClientTab: initialTab ?? state.selectedClientTab }
 
     case ACTIONS.DESELECT_CLIENT:
-      return { ...state, selectedClient: null }
+      return { ...state, selectedClient: null, selectedClientTab: null }
 
     default:
       return state
@@ -44,7 +47,7 @@ const DispatchCtx = createContext(null)
  * @param {{ orgId, moduleType, terminology, userRole, userName, orgPlan, children }} props
  */
 export function TrainerProvider({ orgId, moduleType, terminology, userRole, userName, orgPlan, children }) {
-  const [state, dispatch] = useReducer(reducer, {
+  const [state, dispatch] = useReducer(trainerReducer, {
     ...initialState,
     orgId,
     moduleType,

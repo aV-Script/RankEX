@@ -5,8 +5,8 @@
  * account è verificato da loadDevServiceAccount prima di arrivare qui.
  */
 import { FieldValue } from 'firebase-admin/firestore'
-import { E2E_PREFIX, QA_ORGS, E2E_FIXTURES_MODULE, assertDevFirestore } from './qaDev.config.js'
-import { e2eSlotDate } from './slotFixtureDate.js'
+import { E2E_PREFIX, QA_ORGS, E2E_FIXTURES_MODULE, assertDevFirestore, qaClientUsers } from './qaDev.config.js'
+import { e2eSlotDate, e2eUpcomingSlotDate } from './slotFixtureDate.js'
 
 // '\uf8ff' (ultimo code point BMP d'uso comune): name >= 'E2E-' && name < 'E2E-\uf8ff'
 // equivale a "inizia con E2E-". Scritto come escape: il carattere è invisibile
@@ -72,11 +72,44 @@ export async function createE2EFixtures(db, runId) {
     e2eMarker: `${E2E_PREFIX}slot-${runId}`,
   })
 
+  const upcomingSlots = await createUpcomingSlots(db, runId)
+
   return {
     orgId: org.orgId, clientId, clientName: org.baseClient.name,
     groupId: groupRef.id, groupName,
     slotId: slotRef.id, slotDate: date, slotStart: E2E_SLOT_START, slotEnd: E2E_SLOT_END,
+    upcomingSlots,
   }
+}
+
+/**
+ * Slot futuro (oggi + E2E_UPCOMING_SLOT_DAYS) per il cliente di base di ogni modulo con login cliente:
+ * la Home cliente lo mostra come PROSSIMA (clientHomeLayout.spec.js) senza dipendere dallo slot del seed, che scade.
+ * Stesso marker degli altri slot E2E: li cancella cleanupE2EFixtures, anche da run interrotti.
+ * @returns {Promise<Record<string, { orgId: string, slotId: string, slotDate: string }>>} per chiave di QA_ORGS
+ */
+async function createUpcomingSlots(db, runId) {
+  const slots = {}
+  for (const [moduleKey, org] of Object.entries(QA_ORGS)) {
+    if (!qaClientUsers(moduleKey).length) continue
+    try {
+      const orgRef = db.doc(`organizations/${org.orgId}`)
+      const baseClients = await orgRef.collection('clients').where('name', '==', org.baseClient.name).limit(1).get()
+      if (baseClients.empty) throw new Error(`cliente di base "${org.baseClient.name}" non trovato`)
+      const slotDate = e2eUpcomingSlotDate(new Date())
+      const slotRef = await orgRef.collection('slots').add({
+        date: slotDate, startTime: E2E_SLOT_START, endTime: E2E_SLOT_END,
+        clientIds: [baseClients.docs[0].id], groupIds: [],
+        status: 'planned', attendees: [], absentees: [], recurrenceId: null,
+        createdAt: new Date().toISOString(),
+        e2eMarker: `${E2E_PREFIX}slot-${runId}`,
+      })
+      slots[moduleKey] = { orgId: org.orgId, slotId: slotRef.id, slotDate }
+    } catch (error) {
+      throw new Error(`creazione dello slot futuro E2E in ${org.orgId} fallita (${error.message}): lancia npm run qa:dev:seed e riprova`)
+    }
+  }
+  return slots
 }
 
 /** Cancella gruppi (per nome) e slot (per e2eMarker) E2E- di tutte le org qa-*. @returns {Promise<number>} */

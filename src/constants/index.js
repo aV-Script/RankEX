@@ -75,3 +75,8 @@ export const XP_PER_LEVEL_MULTIPLIER = 1.08
 // (speculare a functions/src/shared/constants.js)
 export const PLAN_COMPLETION_XP = 100
 export const MAX_PLAN_SESSIONS  = 200
+
+// Monete per ogni presente a una sessione chiusa: solo per la nota di CloseSessionModal.
+// Copia speculare di COINS_PER_SESSION in functions/src/callable/chiudiSessione.js
+// (il valore assegnato davvero è quello server: aggiornare entrambe)
+export const COINS_PER_SESSION = 10

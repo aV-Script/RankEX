@@ -3,6 +3,7 @@ import { calcSessionXP, calcStreakPreview } from '../../../utils/gamification'
 import { countLabel } from '../../../utils/plural'
 import { useFocusTrap } from '../../../hooks/useFocusTrap'
 import { Button } from '../../../components/ui'
+import { COINS_PER_SESSION } from '../../../constants'
 import { useEscapeKey } from '../../../hooks/useEscapeKey'
 
 export function CloseSessionModal({ slot, clients, hasGamification, terminology, onClose, onConfirm }) {
@@ -150,6 +151,12 @@ export function CloseSessionModal({ slot, clients, hasGamification, terminology,
             )}
           </div>
         </div>
+
+        {hasGamification && (
+          <p className="font-body text-[12px] text-white/40 leading-relaxed m-0 mb-5">
+            Per ogni presente: +{COINS_PER_SESSION} Monete e una sessione in più sulla scheda attiva.
+          </p>
+        )}
 
         {/* Azioni */}
         <div className="flex gap-3">

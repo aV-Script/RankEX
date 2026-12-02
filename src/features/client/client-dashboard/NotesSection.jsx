@@ -1,4 +1,4 @@
-import { useState }                   from 'react'
+import { useState, useRef }          from 'react'
 import { SectionLabel, EmptyState }  from '../../../components/ui'
 import { Skeleton }                  from '../../../components/common/Skeleton'
 import { ConfirmDialog }             from '../../../components/common/ConfirmDialog'
@@ -29,6 +29,8 @@ export function NotesSection({ orgId, clientId, color, author, readonly = false,
   const [replyLoading, setReplyLoading] = useState({})
   const [deletingIds,  setDeletingIds]  = useState(new Set())
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const newNoteRef = useRef(null)
+  const canWrite   = !readonly && author?.role !== 'client'
 
   const handleDeleteThread = async (threadId) => {
     if (deletingIds.has(threadId)) return
@@ -88,6 +90,7 @@ export function NotesSection({ orgId, clientId, color, author, readonly = false,
             icon={<IconDocument size={20} />}
             title="Nessuna nota"
             description={getEmptyDescription(author, readonly, terminology)}
+            action={canWrite ? { label: 'AGGIUNGI NOTA', onClick: () => newNoteRef.current?.focus() } : undefined}
           />
         ) : (
           <div className="flex flex-col gap-3">
@@ -127,6 +130,7 @@ export function NotesSection({ orgId, clientId, color, author, readonly = false,
         {!readonly && (
           <div className="mt-4 flex flex-col gap-2">
             <textarea
+              ref={newNoteRef}
               value={newText}
               onChange={e => setNewText(e.target.value)}
               placeholder="Scrivi una nuova nota…"
@@ -269,5 +273,5 @@ function formatDate(iso) {
 function getEmptyDescription(author, readonly, terminology) {
   if (author?.role === 'client') return `Il tuo ${terminology.trainer.toLowerCase()} non ha ancora scritto note.`
   if (readonly) return 'Nessuna nota scritta finora.'
-  return 'Aggiungi la prima nota per tenere traccia dei progressi o delle osservazioni.'
+  return 'Le note sono visibili solo al team.'
 }

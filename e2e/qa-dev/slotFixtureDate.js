@@ -20,6 +20,16 @@ export function e2eSlotDate(now) {
   return yesterday.toISOString().slice(0, 10)
 }
 
+/** Giorni da oggi dello slot futuro per la Home cliente: +2, cosi' resta futuro anche a cavallo di mezzanotte/fuso */
+export const E2E_UPCOMING_SLOT_DAYS = 2
+
+/** Data 'YYYY-MM-DD' (fuso di Roma) di `now` + E2E_UPCOMING_SLOT_DAYS: sempre dopo oggi, quindi "prossima sessione". */
+export function e2eUpcomingSlotDate(now) {
+  const future = new Date(`${romeDateStr(now)}${MIDDAY_SUFFIX}`)
+  future.setUTCDate(future.getUTCDate() + E2E_UPCOMING_SLOT_DAYS)
+  return future.toISOString().slice(0, 10)
+}
+
 /** true se `slotDate` cade nella settimana (lun-dom, come l'app) precedente a quella di `todayDate`. */
 export function isSlotInPreviousAppWeek(slotDate, todayDate) {
   const previousWeekDay = new Date(`${getWeekRange(todayDate).from}${MIDDAY_SUFFIX}`)

@@ -3,11 +3,14 @@ import { useGroups }                      from '../../hooks/useGroups'
 import { useTrainerNav }                  from './useTrainerNav'
 import { useTrainerState }                from '../../context/TrainerContext'
 import { useReadonly }                    from '../../context/ReadonlyContext'
-import { getModule }                      from '../../config/modules.config'
+import { getModule, byClientGender }       from '../../config/modules.config'
+import { getPlanLimits }                 from '../../config/plans.config'
 import { PLAYER_ROLES, SOCCER_AGE_GROUPS } from '../../config/modules.config'
 import { useClientFilters }              from './useClientFilters'
+import { FILTER_ALL }                    from '../../utils/clientFilters'
 import { usePagination }                 from '../../hooks/usePagination'
 import { ClientCard }                    from './clients-page/ClientCard'
+import { TodayPanel }                    from './clients-page/TodayPanel'
 import { Pagination }                    from '../../components/common/Pagination'
 import { NewClientView }                 from './NewClientView'
 import { Skeleton }                      from '../../components/common/Skeleton'
@@ -21,6 +24,7 @@ const SORT_LABELS = {
   name:  'Nome A→Z',
   rank:  'Rank',
   level: 'Livello',
+  lastTest: 'Ultimo test',
 }
 
 const ICON_CLIENTS = (
@@ -32,16 +36,17 @@ const ICON_CLIENTS = (
   </svg>
 )
 
-export function ClientsPage({ orgId, clients = [], clientsLoading: loading = false, clientsError: error = null, onAddClient, onNavigate }) {
-  const { moduleType, terminology } = useTrainerState()
+export function ClientsPage({ orgId, clients = [], clientsLoading: loading = false, clientsError: error = null, onAddClient, onRefreshClients, onNavigate }) {
+  const { moduleType, terminology, orgPlan } = useTrainerState()
   const readonly       = useReadonly()
   const capabilities   = useMemo(() => getModule(moduleType), [moduleType])
-  const { isSoccer, hasPlayerRoles } = capabilities
+  const { isSoccer, hasPlayerRoles, hasAssessments } = capabilities
   const { groups }     = useGroups(orgId)
   const { selectClient } = useTrainerNav()
   const filters          = useClientFilters(clients, groups, capabilities)
   const categoriaFilterLabel = hasPlayerRoles ? 'Ruolo' : 'Categoria'
   const [view, setView]  = useState('list')
+  const planLimits = getPlanLimits(orgPlan)
 
   const pagination = usePagination(filters.filteredClients, PAGE_SIZE)
 
@@ -51,7 +56,16 @@ export function ClientsPage({ orgId, clients = [], clientsLoading: loading = fal
     return newClient
   }, [onAddClient, selectClient])
 
-  const handleSelect = useCallback((client) => selectClient(client), [selectClient])
+  const handleOpenCalendar = useCallback(() => onNavigate?.('calendar'), [onNavigate])
+
+  const handleResetFilters = useCallback(() => {
+    filters.onQueryChange('')
+    filters.onCategoriaChange(FILTER_ALL)
+    filters.onFasciaChange(FILTER_ALL)
+    filters.onGroupChange(null)
+  }, [filters])
+
+  const handleSelect = useCallback((client, options) => selectClient(client, options), [selectClient])
 
   if (view === 'new') {
     return (
@@ -227,6 +241,24 @@ export function ClientsPage({ orgId, clients = [], clientsLoading: loading = fal
 
         {/* ── Lista ───────────────────────────────────────────────────────────── */}
         <main className="px-4 sm:px-6 pb-24 lg:pt-6">
+          <TodayPanel
+            orgId={orgId}
+            clients={clients}
+            groups={groups}
+            capabilities={capabilities}
+            terminology={terminology}
+            readonly={readonly}
+            onOpenClient={handleSelect}
+            onOpenCalendar={handleOpenCalendar}
+            onRefreshClients={onRefreshClients}
+          />
+
+          {Number.isFinite(planLimits.clients) && (
+            <p className="font-display text-[10px] tracking-[2px] text-white/40 m-0 mb-3">
+              {clients.length} / {planLimits.clients} · {planLimits.label.toUpperCase()}
+            </p>
+          )}
+
           {error && (
             <div className="rounded-[3px] px-4 py-2.5 bg-red-500/10 border border-red-400/20 mb-4">
               <p className="text-red-400 font-body text-[13px] m-0">{error}</p>
@@ -242,10 +274,12 @@ export function ClientsPage({ orgId, clients = [], clientsLoading: loading = fal
               icon={ICON_CLIENTS}
               title={clients.length === 0 ? `Nessun ${terminology.client.toLowerCase()}` : 'Nessun risultato'}
               description={clients.length === 0
-                ? `Aggiungi il primo ${terminology.client.toLowerCase()} per iniziare.`
-                : 'Prova a cambiare i filtri di ricerca.'
+                ? `Aggiungi ${byClientGender(terminology, 'il primo', 'la prima')}: ti chiederemo i dati${hasAssessments ? " e l'informativa" : ''}.`
+                : 'Prova con un altro nome o togli i filtri.'
               }
-              action={clients.length === 0 && !readonly ? { label: `Aggiungi ${terminology.client.toLowerCase()}`, onClick: onAddClient } : undefined}
+              action={clients.length === 0
+                ? (!readonly ? { label: `+ ${byClientGender(terminology, 'NUOVO', 'NUOVA')} ${terminology.client.toUpperCase()}`, onClick: () => setView('new') } : undefined)
+                : { label: 'TOGLI I FILTRI', onClick: handleResetFilters }}
             />
           ) : (
             <div className="rx-animate-in">

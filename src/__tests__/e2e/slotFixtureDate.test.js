@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { e2eSlotDate, isSlotInPreviousAppWeek, romeDateStr } from '../../../e2e/qa-dev/slotFixtureDate.js'
+import { e2eSlotDate, e2eUpcomingSlotDate, isSlotInPreviousAppWeek, romeDateStr } from '../../../e2e/qa-dev/slotFixtureDate.js'
 
 /** Come lo spec: data di ieri a Roma e verifica sulla settimana dell'app, a partire da un istante UTC. */
 function needsPreviousWeek(nowIso) {
@@ -67,5 +67,12 @@ describe('isSlotInPreviousAppWeek', () => {
     expect(isSlotInPreviousAppWeek('2026-11-09', '2026-11-12')).toBe(false)
     expect(isSlotInPreviousAppWeek('2026-11-08', '2026-11-12')).toBe(true)
     expect(isSlotInPreviousAppWeek('2026-11-02', '2026-11-12')).toBe(true)
+  })
+})
+
+describe('e2eUpcomingSlotDate', () => {
+  it('e\' oggi (Roma) + 2 giorni, anche a cavallo di mezzanotte UTC', () => {
+    expect(e2eUpcomingSlotDate(new Date('2026-12-02T10:00:00Z'))).toBe('2026-12-04')
+    expect(e2eUpcomingSlotDate(new Date('2026-12-31T23:30:00Z'))).toBe('2027-01-03')
   })
 })

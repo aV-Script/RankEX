@@ -5,19 +5,40 @@ on:
     workflows: ["CI"]
     branches: [main, dev]
     types: [completed]
+  # Riavvio a mano se l'evento workflow_run va perso (Sprint #24: CI verde, deploy.yml mai partito).
+  # `gh workflow run deploy.yml --ref main|dev`: deploya HEAD del ref solo se la CI su quel commit è verde.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   # ── Produzione — si attiva su main ────────────────────────────────────────
   deploy-prod:
     if: >
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main'
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref_name == 'main')
     runs-on: ubuntu-latest
 
     steps:
+      - name: Verifica CI verde sul commit (solo riavvio a mano)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow CI --commit "$GITHUB_SHA"             --json conclusion --jq '[.[] | select(.conclusion == "success")] | length')
+          if [ "$conclusion" -lt 1 ]; then
+            echo "::error::Nessuna CI verde su $GITHUB_SHA: deploy annullato"
+            exit 1
+          fi
+          echo "CI verde su $GITHUB_SHA"
+
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -51,14 +72,28 @@ jobs:
   # ── Dev — si attiva su dev ────────────────────────────────────────────────
   deploy-dev:
     if: >
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'dev'
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'dev') ||
+      (github.event_name == 'workflow_dispatch' && github.ref_name == 'dev')
     runs-on: ubuntu-latest
 
     steps:
+      - name: Verifica CI verde sul commit (solo riavvio a mano)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow CI --commit "$GITHUB_SHA"             --json conclusion --jq '[.[] | select(.conclusion == "success")] | length')
+          if [ "$conclusion" -lt 1 ]; then
+            echo "::error::Nessuna CI verde su $GITHUB_SHA: deploy annullato"
+            exit 1
+          fi
+          echo "CI verde su $GITHUB_SHA"
+
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:

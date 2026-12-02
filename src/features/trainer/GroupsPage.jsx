@@ -146,10 +146,10 @@ export function GroupsPage({ orgId, clients = [] }) {
             icon={ICON_NEW_GROUP}
             title={groups.length === 0 ? `${byGroupGender(terminology, 'Nessun', 'Nessuna')} ${terminology.group.toLowerCase()}` : 'Nessun risultato'}
             description={groups.length === 0
-              ? (isReadonly ? undefined : `Crea ${byGroupGender(terminology, 'il primo', 'la prima')} ${terminology.group.toLowerCase()} per organizzare ${terminology.theClients}.`)
+              ? (isReadonly ? undefined : `Crea ${byGroupGender(terminology, 'un', 'una')} ${terminology.group.toLowerCase()} per gestire ${terminology.theSessions} insieme.`)
               : 'Prova a cambiare il termine di ricerca.'
             }
-            action={groups.length === 0 && !isReadonly ? { label: `Crea ${terminology.group.toLowerCase()}`, onClick: () => setShowNew(true) } : undefined}
+            action={groups.length === 0 && !isReadonly ? { label: `+ ${byGroupGender(terminology, 'NUOVO', 'NUOVA')} ${terminology.group.toUpperCase()}`, onClick: () => setShowNew(true) } : undefined}
           />
         ) : (
           <div className="rx-animate-in">

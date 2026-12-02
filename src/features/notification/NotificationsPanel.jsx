@@ -147,7 +147,7 @@ export function NotificationsPanel({ notifications, color, onClose, onDelete, on
 
             // ── Empty state ──────────────────────────────────────────────────
             <div className="h-full flex items-center justify-center">
-              <EmptyState color={color} icon={ICON_BELL} title="Nessuna notifica" />
+              <EmptyState color={color} icon={ICON_BELL} title="Nessuna notifica" description="Sei in pari." />
             </div>
 
           ) : (

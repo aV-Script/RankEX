@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   FILTER_ALL, SORT_KEYS,
   getAvailableSortKeys, resolveSortKey, getCategoriaFilterField,
-  getCategoriaOptions, getFasciaOptions, filterAndSortClients,
+  getCategoriaOptions, getFasciaOptions, filterAndSortClients, getLastTestDate,
 } from '../../utils/clientFilters.js'
 import { getModule, MODULES } from '../../config/modules.config.js'
 
@@ -31,9 +31,10 @@ const LIPEDEMA_CLIENTS = [
 const names = (list) => list.map(client => client.name)
 
 describe('getAvailableSortKeys', () => {
-  it('PT e soccer: nome, rank, livello (invariato)', () => {
-    expect(getAvailableSortKeys(PT)).toEqual([SORT_KEYS.NAME, SORT_KEYS.RANK, SORT_KEYS.LEVEL])
-    expect(getAvailableSortKeys(SOCCER)).toEqual([SORT_KEYS.NAME, SORT_KEYS.RANK, SORT_KEYS.LEVEL])
+  it('PT e soccer: nome, rank, livello, ultimo test', () => {
+    const keys = [SORT_KEYS.NAME, SORT_KEYS.RANK, SORT_KEYS.LEVEL, SORT_KEYS.LAST_TEST]
+    expect(getAvailableSortKeys(PT)).toEqual(keys)
+    expect(getAvailableSortKeys(SOCCER)).toEqual(keys)
   })
 
   it('lipedema: solo nome', () => {
@@ -131,5 +132,49 @@ describe('filterAndSortClients', () => {
     const input = [...PT_CLIENTS]
     filterAndSortClients(input, [], { sortBy: SORT_KEYS.RANK }, PT)
     expect(input).toEqual(PT_CLIENTS)
+  })
+})
+
+describe('getLastTestDate', () => {
+  const NOW = new Date(2026, 11, 2) // 2 dicembre 2026
+  const withDate = (date) => ({ campionamenti: [{ date }] })
+
+  it('legge giorno e mese dal primo campionamento, anno più recente non futuro', () => {
+    expect(getLastTestDate(withDate('15 nov'), NOW)).toEqual(new Date(2026, 10, 15))
+    expect(getLastTestDate(withDate('02 dic'), NOW)).toEqual(new Date(2026, 11, 2))
+  })
+
+  it('una data futura nell’anno corrente è dell’anno prima', () => {
+    expect(getLastTestDate(withDate('20 dic'), NOW)).toEqual(new Date(2025, 11, 20))
+  })
+
+  it('accetta il punto finale del mese abbreviato', () => {
+    expect(getLastTestDate(withDate('05 set.'), NOW)).toEqual(new Date(2026, 8, 5))
+  })
+
+  it('senza campionamenti o con formato ignoto: null', () => {
+    expect(getLastTestDate({}, NOW)).toBeNull()
+    expect(getLastTestDate({ campionamenti: [] }, NOW)).toBeNull()
+    expect(getLastTestDate(withDate('boh'), NOW)).toBeNull()
+    expect(getLastTestDate(withDate(undefined), NOW)).toBeNull()
+  })
+})
+
+describe('filterAndSortClients — ordinamento "Ultimo test"', () => {
+  const clients = [
+    { id: 'a', name: 'Anna',  campionamenti: [{ date: '10 ott' }] },
+    { id: 'b', name: 'Bruno' },
+    { id: 'c', name: 'Carlo', campionamenti: [{ date: '01 mar' }, { date: '20 gen' }] },
+    { id: 'd', name: 'Dora',  campionamenti: [{ date: '28 nov' }] },
+  ]
+
+  it('PT: più recente per primo, chi non ha test in fondo', () => {
+    const sorted = filterAndSortClients(clients, [], { sortBy: SORT_KEYS.LAST_TEST }, PT)
+    expect(names(sorted)).toEqual(['Dora', 'Anna', 'Carlo', 'Bruno'])
+  })
+
+  it('lipedema: la chiave ricade sul nome', () => {
+    const sorted = filterAndSortClients(clients, [], { sortBy: SORT_KEYS.LAST_TEST }, LIPEDEMA)
+    expect(names(sorted)).toEqual(['Anna', 'Bruno', 'Carlo', 'Dora'])
   })
 })
