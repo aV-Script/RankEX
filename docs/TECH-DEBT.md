@@ -265,16 +265,24 @@ fuorviante ("Rank F · Media 0").
 **Data:** 2026-12-02 (Sprint #24, residuo di STORY-054/055, non bloccante per il rilascio — decisione dell'utente)
 **Dove:** `src/features/client/client-dashboard/DeleteDialog.jsx:23` (`fixed inset-0 … items-center`), non usa `Modal` di `components/ui/index.jsx`.
 **Proposta:** montarlo dentro `Modal` (stesso comportamento sotto `lg`: dal basso, larghezza piena, angoli superiori 16px).
-**Status:** OPEN
+**Status:** RESOLVED (Sprint #25 voce 4: `DeleteDialog` renderizzato dentro `Modal`, focus riportato sul campo nome)
 
 ## [TD-018] Toast a 76px dal fondo anche dove non c'è la barra in basso
 **Data:** 2026-12-02 (Sprint #24, residuo di STORY-053, non bloccante — decisione dell'utente)
 **Dove:** `src/components/common/Toast.jsx:23` (`bottom-[calc(76px+…)]` sotto `lg` sempre): in area super_admin e nelle schermate client senza bottom nav il toast resta staccato dal fondo senza motivo.
 **Proposta:** offset passato dalla shell (o variabile CSS impostata solo dove la bottom nav è montata).
 **Status:** OPEN
+**Decisione Sprint #25:** resta aperto, rinviato, nessuna tavola/priorità nello sprint #25.
 
 ## [TD-019] Notifica di fine scheda non adattata a Lipedema
 **Data:** 2026-12-02 (Sprint #24, residuo di STORY-059, non bloccante — decisione dell'utente)
 **Dove:** `functions/src/shared/terminology.js:46` (`sessionCompletedMessage`: "e scheda … finita"). Oggi invisibile: i pazienti Lipedema non hanno account e non leggono notifiche.
 **Proposta:** usare il termine del modulo ("piano esercizi") quando la notifica diventa visibile; tocca `functions/`, quindi deploy functions.
+**Status:** OPEN
+**Decisione Sprint #25:** resta aperto, motivo: oggi invisibile (i pazienti Lipedema non hanno account e non leggono notifiche) e il fix richiede deploy functions.
+
+## [TD-020] Data dei campionamenti senza anno: ordinamento "Ultimo test" approssimato
+**Data:** 2026-12-02 (Sprint #25 voce 5). Numero libero: l'avviso sessione modale citato nell'apertura del #25 non è stato aperto.
+**Dove:** `functions/src/shared/gamification.js:59` salva `campionamenti[].date` come `toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })` ("02 dic"), senza anno né timestamp. `getLastTestDate` in `src/utils/clientFilters.js` ricostruisce l'anno come "il più recente non futuro": un campionamento di più di 12 mesi fa risulta di un anno più recente nell'ordinamento.
+**Proposta:** aggiungere `ts` (ms) al campionamento in `buildCampionamentoUpdate` (functions, deploy a sé) e usarlo in lista quando c'è, con ripiego sull'euristica per i vecchi.
 **Status:** OPEN

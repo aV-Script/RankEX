@@ -93,6 +93,7 @@ invariate, nessun deploy functions. Sprint #23, voce 9.
 ### Known Issues
 - **STORY-029 (b)/(c) aperte** (DPA e testo dell'informativa non ancora approvati dal manager): sblocco in prod con
   rischio accettato dall'utente (27/11/2026). L'org Lipedema reale si crea solo con via libera a sé.
+  orgId dell'org reale: **non fornito, non annotato per scelta** dell'utente (Sprint #25 voce 1, 02/12/2026); voce chiusa.
 - `qa:dev` sull'hosting dev a `5c7f6c6`: **65/66** (rosso `e2e/qa-dev/tests/lipedema.spec.js:103` "chiude un
   appuntamento"), rerun di `lipedema.spec.js` da solo **6/6**: spec instabile, non legata allo sblocco (a backlog).
 - E2E CI rosso solo per BUG-042 (dati di test, `real-flows.spec.js` "campionamento", tetto 50 campionamenti).

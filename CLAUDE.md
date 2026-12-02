@@ -274,6 +274,8 @@ Ogni sessione chiusa con presenza fa avanzare di uno la scheda `active` dell'atl
 stessa transazione di `chiudiSessione`. Raggiunte le `targetSessions` l'atleta riceve
 `PLAN_COMPLETION_XP` (100, speculare in `constants/index.js` e
 `functions/src/shared/constants.js`) una volta sola, con voce di log e notifica.
+`COINS_PER_SESSION` (10, `constants/index.js`, solo per la nota di `CloseSessionModal`) è copia della costante in
+`functions/src/callable/chiudiSessione.js:33`: cambiarle insieme (controllo in `clientServerParity.test.js`).
 `aggiornaSchedaAllenamento` accetta `targetSessions` ma non `completedSessions`/`completedAt`.
 Giorno consigliato: `getPlanProgress` in `utils/workoutPlans.js`. L'anteprima XP di
 `CloseSessionModal` non include il bonus scheda. Backward compat: vecchi documenti con
@@ -1276,10 +1278,16 @@ cd functions && npm test
    `firebase functions:list --project fitquest-60a09`: callable attese = prod + nuove (conteggio) e runtime
    atteso per tutte (es. `nodejs22`); una sola con runtime diverso = deploy parziale, fermarsi.
 2. Subito dopo, merge `dev → main` e push (via libera separato): `deploy.yml` → CI, hosting, rules. Annotare il run id.
+   **Prima del push** la voce CHANGELOG dichiara i passi dell'utente dopo il deploy: smoke super_admin in sola lettura
+   e banner RICARICA con una scheda della build vecchia aperta prima del push (esito scritto dall'utente o "non fatto").
 3. Controllare i run subito dopo il push: `gh run list --branch main --limit 5`, poi `gh run watch <id>` sul
-   run "CI" e, a CI verde, su "Deploy to Firebase" (job `deploy-prod`). **Stop** se CI è rosso, se `deploy.yml`
-   non parte entro qualche minuto dalla fine della CI, o se `deploy-prod` fallisce (limite indicativo: ~15
-   minuti dal push; oltre, trattarlo come fallito).
+   run "CI" e, a CI verde, su "Deploy to Firebase" (job `deploy-prod`). **Stop** se CI è rosso o se `deploy-prod`
+   fallisce. **`deploy.yml` deve partire entro 10 minuti dalla fine della CI verde** (l'evento `workflow_run` può
+   perdersi: Sprint #24, errori API GitHub). Se non parte, con via libera, una delle due:
+   `gh run rerun <id CI main>` (rifà la CI, poi `workflow_run`) oppure `gh workflow run deploy.yml --ref main`
+   (`workflow_dispatch`: deploya HEAD di `main` solo se una CI verde esiste su quello sha, step "Verifica CI verde": con la CI ancora in corso il run fallisce
+   senza deployare, va rilanciato a CI finita).
+   Annotare in CHANGELOG quale e il nuovo run id.
    **Se CI di main fallisce o `deploy.yml` non parte:** hosting e rules prod restano alla versione vecchia
    (stato sicuro: le callable nuove sono compatibili con client e rules vecchi), ma la finestra A si
    prolunga (doppia voce audit su `client.deleted`). Prima scelta: **fix forward** su `dev` → nuovo merge su
