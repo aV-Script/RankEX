@@ -55,8 +55,10 @@ build ok · lint ok · `test:run` 841/841 · `check:node-imports` ok · `test:ru
 QA dal vivo voce 10 (1366 e 360): vedi SPRINT #25 voce 10.
 
 ### Passi dell'utente dopo il deploy (dichiarati prima del push)
-- Smoke super_admin in sola lettura su `rankex-admin` (login, lista org, dettaglio PT e Soccer): esito: _da scrivere_
-  (03/12: dalla sessione solo la pagina di login, caricata senza errori in console; login non disponibile alla sessione).
+- Smoke super_admin in sola lettura su `rankex-admin`: **PASS** (03/12, login dell'utente nella scheda di Claude in Chrome,
+  navigazione della sessione): dashboard (3 org: 1 PT, 1 Soccer, 1 Lipedema), lista Organizzazioni, dettaglio dell'org PT
+  e dell'org Soccer (select modulo con PT/Soccer/Lipedema, terminologia Coach/Allievi nell'org Soccer, avviso sul cambio
+  da/verso Lipedema con clienti), nessun errore in console, nessun salvataggio. Org Lipedema non aperta (dati sanitari).
 - Banner RICARICA con una scheda `rankex-app` della build `6065ae4` aperta prima del push: **non fatto** (nessuna
   scheda vecchia aperta al push).
 
