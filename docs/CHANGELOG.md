@@ -18,7 +18,7 @@ Schema: data del deploy prod + etichetta; più rilasci nello stesso giorno: suff
 
 ---
 
-## [2026.12.03.2] — Sprint #26 card Lipedema, TD-020, TD-016 — IN RILASCIO
+## [2026.12.03.2] — Sprint #26 card Lipedema, TD-020, TD-016 — RILASCIATO (PARZIALE: smoke e RICARICA)
 
 Processo: `CLAUDE.md` → "Rilascio in produzione". Functions + backfill prima, poi merge `dev → main`. Sprint #26, voce f.
 ADR-024: nessuna callable nuova (40), rules invariate. Callable nuove compatibili col client vecchio (campo di risposta in più).
@@ -29,7 +29,7 @@ Pre-flight: lint, build, test:run 865, functions 285/285, test:rules 131/131, ch
 `qa:dev` 81/81 su hosting dev `9867b8d` (`4b5bb26` = solo spec in più, lipedema.spec 10/10).
 
 - Backfill prod (`scripts/backfill-last-assessment.mjs`, 03/12): dry-run → 1 org con valutazioni, 0 pazienti, 0 da aggiornare: nessun `--apply`, nessuna scrittura.
-- Merge `dev → main`: da fare, via libera. Run id: ___.
+- Merge `dev → main` (via libera): `main` `1088be8..57a0264` (fast-forward) 12:57 UTC → CI 47110670313 verde 12:58:39 → `deploy.yml` 47110913825 partito 12:58:33 (`workflow_run`, nessun riavvio) → `deploy-prod` ok 12:59:17. `version.json` 1796302740815 su `rankex-app` e `rankex-admin`.
 - Smoke super_admin in sola lettura — esito: ___ / data: ___
 - Banner RICARICA (scheda `rankex-app` della build vecchia `1796286891522` aperta nel gruppo di Claude prima del push) — esito: ___ / data: ___
 

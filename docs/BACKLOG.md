@@ -1537,7 +1537,7 @@ valutazioni **per** condividerlo con la paziente o con altri curanti.
   dell'org_admin. Decisione utente del 06/11/2026: rimandata, tolta dal canvas. La scheda "Al limite
   del piano" del super_admin è stata invece scartata e non ha story.
 - **Priority:** P3
-- **Status:** BACKLOG — da ridisegnare sul canvas prima di svilupparla
+- **Status:** BACKLOG — confluita in STORY-070 (review 5, 03/12)
 
 ## [EPIC-011] Area cliente allineata al canvas
 
@@ -1924,7 +1924,7 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
 - **Contesto:** review 1. 9 voci più il nome con `flex-wrap`: sotto i 1300 px circa va su due righe. Proposta: le tre voci
   dell'organizzazione in un menu "Organizzazione".
 - **Dependencies:** ridisegno sul canvas prima del codice (decisione utente 27/11/2026).
-- **Modulo:** tutti (org_admin) · **Priority:** P3 · **Taglia:** M · **Status:** BACKLOG — tavole presenti (desktop a 9 voci, MobileMenu/MobileMembroMenu): sbloccabile, review 5 proposta 1 (03/12)
+- **Modulo:** tutti (org_admin) · **Priority:** P1 (review 5 ALTA: Panoramica e Impostazioni irraggiungibili dal menu) · **Taglia:** M · **Status:** BACKLOG — tavole presenti (desktop a 9 voci, MobileMenu/MobileMembroMenu), proposta R5.1 accettata il 03/12: candidata prima story del prossimo sprint
 
 ### STORY-058 — Rifiniture BASSA della review 1
 - **Contesto:** altezza minima 44 px dei bottoni (`Button` in `ui/index.jsx`), testi degli stati vuoti dalla tavola StatiVuoti
@@ -1981,7 +1981,7 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   (`utils/clientFilters.js`, con `hasPercentileTests`). Parte Lipedema (data ultima valutazione) in attesa della domanda A
   dello Sprint #25 (campo server = modifica a `functions/`).
 - **Modulo:** tutti · **Priority:** P2 · **Taglia:** M · **Status:** DONE PT/Soccer (Sprint #25); parte Lipedema + TD-020 +
-  TD-016 sotto (Sprint #26 voce b, approccio ADR-024)
+  TD-016 DONE (Sprint #26 voce b, ADR-024: `9867b8d`, functions prod `4b5bb26`, hosting prod `57a0264`, 03/12)
 
 #### STORY-061 parte Lipedema + TD-020 + TD-016 (Sprint #26 voce b, ADR-024, scope deciso dall'utente il 03/12)
 
@@ -2154,3 +2154,78 @@ Ambiente: nessuna differenza dev / UAT / prod (nessun `isDev`/`isProduction` coi
   attesi nei test). Tab bar resta nella testata: spostarla nella colonna destra è fuori scope (da proporre a ux se il canvas lo
   richiede).
 - **Modulo:** tutti · **Priority:** P3 · **Taglia:** L (063a M + 063b M) · **Status:** DONE (Sprint #25, `b0e1da2`)
+
+### Review 4 e 5 — decisioni del 03/12/2026
+Review 4 (area cliente e accesso) `https://claude.ai/artifact/WjdZYWUujJgGPQHhgGwsmN`, review 5 (admin org e super admin)
+`https://claude.ai/artifact/6xbaAGC1DMan82YRkbQvYr`. Decisione utente del 03/12: proposte accettate tutte, come scritte nelle
+review ("procedi come meglio credi"). R4.4: campana nella testata accanto alle Monete, come la tavola. R5.8: la sospensione
+delle org non serve per ora (nessuna story; se servirà: story a parte con tech-lead e review high). Le misure a 360 px vanno
+estratte dalla tavola nell'AC quando la story entra in uno sprint (retro #25, AI 2). Salvo dove scritto: solo frontend.
+
+### STORY-065 — Pagina Test del cliente a righe, con obiettivi (R4.1)
+- **Contesto:** tavole ClienteTest, MobileClienteTest: una riga per test con valore e unità, percentile e lettera del rank; a
+  destra andamento della media, obiettivi in corso ("75° entro 31/12 · ora 66°") e "Come si calcola". Oggi barre per statistica
+  e pentagono, obiettivi in un sotto-tab (`client-view/ClientDashboardPage.jsx:180-184`, `:248-273`). Parte "valore grezzo" di
+  STORY-049 lasciata fuori nel #22.
+- **Dependencies:** tech-lead: dove sta il valore grezzo di ogni test nel campionamento (non verificato).
+- **Modulo:** PT, Soccer (`hasPercentileTests`) · **Priority:** P2 · **Taglia:** M · **Status:** BACKLOG
+
+### STORY-066 — Cambio password del cliente dal profilo (R4.2)
+- **Contesto:** tavola ClienteProfilo: PERSONALIZZA · CAMBIA PASSWORD · ESCI. Oggi il cliente cambia password solo al primo
+  accesso (`ClientDashboardPage.jsx:380-440`). Riuso della sezione di `trainer/ProfilePage.jsx:220-282` (riautenticazione con la
+  password attuale, `validatePassword`, audit `PASSWORD_CHANGED`) nel sotto-tab Account. Solo Firebase Auth: nessuna rule,
+  nessuna callable.
+- **Modulo:** PT, Soccer (`hasClientLogin`) · **Priority:** P2 · **Taglia:** S · **Status:** BACKLOG
+
+### STORY-067 — Navigazione del cliente: barra mobile, hub, avatar in Trofei (R4.3, R4.4, R4.5)
+- **Contesto:** (3) Trofei = collezione di badge e avatar, il profilo apre la stessa sezione con CAMBIA AVATAR (oggi Profilo →
+  Avatar, `avatar/AvatarPicker.jsx`); (4) barra mobile HOME · TEST · TROFEI · SCHEDA · PROFILO, calendario dal profilo, campana
+  nella testata accanto alle Monete, etichette ≥ 10 px (oggi `client-view/ClientBottomNav.jsx:17-23`, `:68`, etichette 8 px);
+  (5) un dato sotto ogni voce dell'hub ("TROFEI 4 di 8", "SCHEDA 8 / 16"…) solo da dati già caricati, nessuna lettura in più
+  (`client-view/ClientHub.jsx:248-258`).
+- **Modulo:** PT, Soccer · **Priority:** P3 · **Taglia:** M · **Status:** BACKLOG
+
+### STORY-068 — Storico delle sessioni nel calendario del cliente (R4.6)
+- **Contesto:** tavola ClienteCalendario: "LUN 2 NOV 18:30 · presente · +55 XP · +10 Monete", "assente". Elenco delle ultime
+  sessioni sotto le prossime (`client/ClientCalendar.jsx`), XP da `client.log` (già sul documento), Monete da `COINS_PER_SESSION`
+  per i presenti.
+- **Modulo:** PT, Soccer (`hasGamification`) · **Priority:** P3 · **Taglia:** S · **Status:** BACKLOG
+
+### STORY-069 — Pagine di accesso: link privacy e testi della tavola (R4.7, R4.8)
+- **Contesto:** (7) link "Informativa privacy · Termini" sotto il pannello del login (`auth/components/BrandingPanel.jsx`) verso
+  una pagina statica; (8) testi della tavola per accesso, recupero e primo accesso (`BrandingPanel.jsx:45`,
+  `ResetSentView.jsx:17,30`, `ResetForm.jsx:42`), senza "pazienti" fisso: il login non conosce il modulo.
+- **Dependencies:** (7) testo dell'informativa fornito dall'utente, legato a STORY-029 (b)/(c). (8) può partire da sola.
+- **Modulo:** tutti · **Priority:** P2 (privacy) · **Taglia:** S · **Status:** BACKLOG
+
+### STORY-070 — Panoramica dell'organizzazione (R5.2, con STORY-044)
+- **Contesto:** tavole OrgDashboard, MobileOrg: "3 su 100" pazienti, "3 su 5" professionisti, appuntamenti della settimana,
+  valutazioni del mese, team con gli appuntamenti di ognuno, GESTISCI TEAM →. Oggi tre riquadri (`org-pages/OrgDashboard.jsx:18-34`).
+  Limiti da `getPlanLimits`, appuntamenti con una `getDocs` degli slot della settimana; per Lipedema si contano i pazienti
+  valutati nel mese da `lastAssessmentAt` (non le valutazioni). Include l'elenco "Da sistemare" di STORY-044.
+- **Dependencies:** tech-lead (letture e costi); STORY-057 (per arrivarci dal menu).
+- **Modulo:** tutti (org_admin) · **Priority:** P2 · **Taglia:** M · **Status:** BACKLOG
+
+### STORY-071 — Elenco organizzazioni del super admin (R5.3)
+- **Contesto:** tavola AdminOrgs: colonne modulo, piano, staff "4/5", clienti "86/100", stato; filtro per modulo;
+  "+ CREA ORGANIZZAZIONE". Da `memberCount`/`clientCount` già sull'org (nessuna lettura in più) e `getPlanLimits`; sotto `lg`
+  righe a due livelli (`admin-pages/OrgsPage.jsx:62`, `:97-124`).
+- **Modulo:** super_admin · **Priority:** P3 · **Taglia:** S · **Status:** BACKLOG
+
+### STORY-072 — Rifiniture admin org e super admin (R5.4, R5.5, R5.6, R5.7)
+- **Contesto:** (4) Team: "Nel team dal" da `members.joinedAt`, riga propria "(tu)" senza RIMUOVI (oggi porta all'errore di
+  `rimuoviMembroTeam.js:17-18`), "N posti liberi", nota nel dialog di rimozione (`org-pages/MembersPage.jsx:152-183`);
+  (5) dettaglio org: owner per nome, terminologia e stato leggibili, testo di eliminazione con i 7 giorni di backup e casella
+  promemoria esportazione, non bloccante (`admin-pages/OrgDetailView.jsx:228-233`, `:353-366`, `:378-379`, `:396`);
+  (6) Impostazioni: barre di utilizzo e modulo "BLOCCATO" con motivo (`org-pages/OrgSettingsPage.jsx:48-73`, barra già in
+  `OrgDetailView.jsx:257-270`); (7) stati in italiano, valori salvati invariati (`OrgsPage.jsx:120`, `AdminDashboard.jsx:149`,
+  `RunbookPage.jsx:9-11`).
+- **Modulo:** tutti (org_admin), super_admin · **Priority:** P3 · **Taglia:** M · **Status:** BACKLOG
+
+### STORY-073 — Correzioni del canvas dalle review 4 e 5 (R4.9-11, R5.8-9)
+- **Contesto:** dove ha ragione il codice: (R4.9) tavola profilo cliente con sotto-tab Attività e "Scarica i miei dati";
+  (R4.10) togliere la vetrina badge dalla tavola Personalizza; (R4.11) tavola nuova "Cliente · BIA" in sola lettura, dalla
+  struttura di MobilePtClienteBia; (R5.8) togliere il selettore Attiva/Sospesa e l'org "sospesa"; (R5.9) "ANTEPRIMA RICALCOLO"
+  con la nota della sospensione. Poi aggiornare `docs/PROTOTYPE-MAP.md`.
+- **Chi:** sessione principale (canvas), nessun codice.
+- **Modulo:** — · **Priority:** P3 · **Taglia:** S · **Status:** BACKLOG

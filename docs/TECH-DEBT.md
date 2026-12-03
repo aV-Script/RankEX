@@ -259,7 +259,8 @@ fuorviante ("Rank F · Media 0").
 **Dove:** `toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })` senza `timeZone` sul server (UTC): `chiudiSessione.js:50`, `shared/gamification.js:30,59,102,109,139,166`, `salvaXP.js:37`, `salvaBia.js:69`, `salvaCampionamento.js:112,133`, `aggiornaProfiloCliente.js:39`.
 **Problema:** tra 00:00 e 01:00/02:00 di Roma la data scritta è quella del giorno prima. Preesistente, trovato in ADR-021 e non corretto in BUG-037 (che formatta solo la data dello slot, con `LOCAL_TIME_ZONE`).
 **Fix possibile:** un helper con `timeZone: LOCAL_TIME_ZONE` (in `shared/terminology.js` o `timezone.js`) usato da tutte le callable; test sul confine di mezzanotte.
-**Status:** OPEN
+**Status:** RESOLVED (Sprint #26 voce b, ADR-024: `formatShortDate` in `shared/timezone.js` + `src/utils/timezone.js`, parity test
+mezzanotte e cambio ora; functions prod a `4b5bb26`, 03/12)
 
 ## [TD-017] `DeleteDialog` con overlay proprio: su mobile non sale dal basso come `Modal`
 **Data:** 2026-12-02 (Sprint #24, residuo di STORY-054/055, non bloccante per il rilascio — decisione dell'utente)
@@ -285,4 +286,14 @@ fuorviante ("Rank F · Media 0").
 **Data:** 2026-12-02 (Sprint #25 voce 5). Numero libero: l'avviso sessione modale citato nell'apertura del #25 non è stato aperto.
 **Dove:** `functions/src/shared/gamification.js:59` salva `campionamenti[].date` come `toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })` ("02 dic"), senza anno né timestamp. `getLastTestDate` in `src/utils/clientFilters.js` ricostruisce l'anno come "il più recente non futuro": un campionamento di più di 12 mesi fa risulta di un anno più recente nell'ordinamento.
 **Proposta:** aggiungere `ts` (ms) al campionamento in `buildCampionamentoUpdate` (functions, deploy a sé) e usarlo in lista quando c'è, con ripiego sull'euristica per i vecchi.
+**Status:** RESOLVED (Sprint #26 voce b, ADR-024, `9867b8d`; functions prod a `4b5bb26`, hosting prod `57a0264`, 03/12)
+
+## [TD-021] Date degli slot ricavate da una stringa UTC in ricorrenze e calendario
+**Data:** 2026-12-03 (Sprint #26, emerso in ADR-024, fuori scope della voce b)
+**Dove:** `functions/src/callable/estendiRicorrenza.js:29` e `src/utils/calendarUtils.js:16` tagliano la data `YYYY-MM-DD`
+da `toISOString()` (UTC).
+**Problema:** tra 00:00 e 01:00/02:00 di Roma la data risulta quella del giorno prima. In pratica raro (slot e ricorrenze non
+si creano a quell'ora), quindi priorità bassa.
+**Proposta:** stessa soluzione di TD-016: formattare con `timeZone: LOCAL_TIME_ZONE` (`src/utils/timezone.js`,
+`functions/src/shared/timezone.js`), test sul confine di mezzanotte; la parte server richiede deploy functions.
 **Status:** OPEN

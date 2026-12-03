@@ -13,7 +13,7 @@ nella review indicata senza differenze segnalate.
 ## Misura (03/12/2026, apertura Sprint #26)
 | allineata | superata dal codice | tavola da correggere | differisce | non vista | **% allineate o superate** |
 |---|---|---|---|---|---|
-| 137 | 6 | 4 | 42 | 23 | **69%** (147/212) |
+| 141 | 6 | 4 | 38 | 23 | **71%** (151/212) |
 
 Le "tavola da correggere" contano come allineate per il codice (la differenza è nel canvas).
 
@@ -51,7 +51,7 @@ Le "tavola da correggere" contano come allineate per il codice (la differenza è
 ## Lipedema e comuni trainer (72)
 | Tavola | Titolo | Stato | Nota |
 |---|---|---|---|
-| Main | Pazienti | differisce | R2 → STORY-061 Lipedema (voce b #26); pannello Oggi fatto (#25); valori dei test in lista esclusi (decisione C) |
+| Main | Pazienti | allineata | STORY-061 Lipedema fatta (#26, prod 03/12); pannello Oggi (#25); valori dei test in lista esclusi (decisione C) |
 | Paziente | Scheda paziente · Valutazioni | allineata | R2 → STORY-063 (#25) |
 | Valutazione | Nuova valutazione · Handgrip | allineata | R2, nessuna differenza segnalata |
 | Calendario | Calendario | non vista | comuni trainer (calendario, gruppi, ricorrenze, form): la review 2 dichiara 51 tavole senza elencarle, questa non risulta citata |
@@ -65,7 +65,7 @@ Le "tavola da correggere" contano come allineate per il codice (la differenza è
 | PazienteMisure | Scheda paziente · Misure | allineata | R2, nessuna differenza segnalata |
 | DettaglioValutazione | Dettaglio valutazione | allineata | R2, nessuna differenza segnalata |
 | ChiudiAppuntamento | Chiudi appuntamento | allineata | R2; TD-019 (notifica di fine scheda non adattata) |
-| MobilePazienti | Pazienti | differisce | R2 → STORY-061 Lipedema (voce b #26) |
+| MobilePazienti | Pazienti | allineata | STORY-061 Lipedema fatta (#26, prod 03/12) |
 | MobilePaziente | Scheda paziente | allineata | R2 → STORY-063 (#25) |
 | MobileValutazione | Nuova valutazione | allineata | R2, nessuna differenza segnalata |
 | MobileCalendario | Calendario | non vista | comuni trainer (calendario, gruppi, ricorrenze, form): la review 2 dichiara 51 tavole senza elencarle, questa non risulta citata |
@@ -117,10 +117,10 @@ Le "tavola da correggere" contano come allineate per il codice (la differenza è
 | MobilePazienteTrend | Storico e trend | allineata | R2 → tab "Storico e trend" (#25) |
 | AnnullaValutazione | Annulla valutazione | allineata | R2, nessuna differenza segnalata |
 | PazienteSenzaInformativa | Scheda paziente · senza informativa | allineata | R2, nessuna differenza segnalata |
-| MembroPazienti | Professionista · Pazienti (senza menu organizzazione) | differisce | R2 → STORY-061 Lipedema (voce b #26) |
+| MembroPazienti | Professionista · Pazienti (senza menu organizzazione) | allineata | STORY-061 Lipedema fatta (#26, prod 03/12) |
 | StaffPazienti | Staff · Pazienti (sola lettura) | differisce | R2 → STORY-061 Lipedema (voce b #26), senza valori dei test |
 | MobileAnnullaValutazione | Annulla valutazione | allineata | R2, nessuna differenza segnalata |
-| MobileStaffPazienti | Staff · Pazienti | differisce | R2 → STORY-061 Lipedema (voce b #26) |
+| MobileStaffPazienti | Staff · Pazienti | allineata | STORY-061 Lipedema fatta (#26, prod 03/12) |
 | MobileCalendarioMese | Calendario · Mese | non vista | comuni trainer (calendario, gruppi, ricorrenze, form): la review 2 dichiara 51 tavole senza elencarle, questa non risulta citata |
 | MobileNuovoGruppo | Nuovo gruppo | non vista | comuni trainer (calendario, gruppi, ricorrenze, form): la review 2 dichiara 51 tavole senza elencarle, questa non risulta citata |
 
