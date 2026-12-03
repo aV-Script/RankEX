@@ -18,6 +18,35 @@ Schema: data del deploy prod + etichetta; più rilasci nello stesso giorno: suff
 
 ---
 
+## [2026.12.03.2] — Sprint #26 card Lipedema, TD-020, TD-016 — IN RILASCIO
+
+Processo: `CLAUDE.md` → "Rilascio in produzione". Functions + backfill prima, poi merge `dev → main`. Sprint #26, voce f.
+ADR-024: nessuna callable nuova (40), rules invariate. Callable nuove compatibili col client vecchio (campo di risposta in più).
+
+**functions prod a `4b5bb2661bbb78ee53e29b5397706086281f8c08`** (03/12, via libera dell'utente; `deployGuard`: branch
+`feature/lipedema-module`, = `origin/dev`). `functions:list`: 40 callable, tutte `nodejs22`.
+Pre-flight: lint, build, test:run 865, functions 285/285, test:rules 131/131, check:node-imports ok; review high APPROVED;
+`qa:dev` 81/81 su hosting dev `9867b8d` (`4b5bb26` = solo spec in più, lipedema.spec 10/10).
+
+- Backfill prod (`scripts/backfill-last-assessment.mjs`, 03/12): dry-run → 1 org con valutazioni, 0 pazienti, 0 da aggiornare: nessun `--apply`, nessuna scrittura.
+- Merge `dev → main`: da fare, via libera. Run id: ___.
+- Smoke super_admin in sola lettura — esito: ___ / data: ___
+- Banner RICARICA (scheda `rankex-app` della build vecchia `1796286891522` aperta nel gruppo di Claude prima del push) — esito: ___ / data: ___
+
+### Features
+- STORY-061 parte Lipedema: card con età, ultima valutazione (`client.lastAssessmentAt`, ricalcolato in transazione da
+  `aggiungiValutazione`/`annullaValutazione`), avviso informativa, NUOVA VALUTAZIONE / REGISTRA INFORMATIVA + APRI SCHEDA da
+  `lg`; staff_readonly senza azioni; mai valori dei test; ordinamento "Ultima valutazione".
+- TD-020: `ts` nei campionamenti, anno in card se diverso dal corrente. TD-016: date di log e notifiche in Europe/Rome.
+
+### Rollback plan
+- functions: `<prev>` = `478a157` — `checkPrev.mjs 478a157`: "deployabile (runtime atteso nodejs22)", engines.node 22 / HEAD 22.
+  Procedura in CLAUDE.md (worktree esterno, `npm ci`, `npx firebase-tools deploy --only functions`). Stesse 40 callable.
+  Il campo `lastAssessmentAt` resta sui documenti (innocuo per il codice vecchio).
+- hosting + rules: `1088be8` (rules invariate in questo rilascio).
+
+---
+
 ## [2026.12.03] — Sprint #25 Interfaccia, seconda ondata — RILASCIATO
 
 Processo: `CLAUDE.md` → "Rilascio in produzione". **Solo hosting + rules** (merge `dev → main` → `deploy.yml`):
