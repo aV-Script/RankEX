@@ -2292,3 +2292,82 @@ nella tab TEST (`ClientDashboard.jsx:411-419`). Vincolo: solo client, nessuna mo
 - Comportamento noto non cambiato: con `bia_only` il rank mostrato è quello BIA ma la condizione `campCount > 0` (oggi
   `AtletaTab.jsx:61-62`) lo fa vedere come "—". Il pannello lo mantiene invariato; se va corretto è una voce a sé.
 - Le condizioni di visibilità delle CTA restano quelle di oggi (`!readonly`, `hasTests`, informativa per BIA/valutazioni).
+
+## [ADR-024] Data dell'ultima valutazione sul paziente, `ts` dei campionamenti, date di log e notifiche in Europe/Rome (STORY-061 Lipedema, TD-020, TD-016, Sprint #26)
+**Data:** 2026-12-03
+**Contesto:** la card della lista pazienti Lipedema (tavole Main, MembroPazienti, MobilePazienti, MobileStaffPazienti) mostra
+"età · ultima valutazione gg/mm", ma la data è solo nella subcollection `clients/{id}/assessments`: leggerla per ogni
+paziente costerebbe una query per card. `ClientCard.jsx:41-42` oggi mostra solo l'iniziale. Nello stesso deploy functions
+entrano TD-020 (campionamenti senza anno: `functions/src/shared/gamification.js:59,75`, euristica in
+`src/utils/clientFilters.js:40-49`) e TD-016 (date di log e notifiche formattate in UTC sul server). Vincoli: `firestore.rules`
+invariate, dati sanitari (mai valori dei test in lista, decisione utente 02/12 domanda C), l'org Lipedema reale in prod ha già
+pazienti con valutazioni.
+
+**Decisione:**
+1. **Campo `lastAssessmentAt` sul documento paziente**, stringa `'YYYY-MM-DDTHH:mm'` = `performedAt` della valutazione con
+   `status: 'valid'` più recente, oppure `null`. Stesso formato di `performedAt` (ora locale dello studio, ADR-009): niente
+   conversione di fuso, confronto lessicografico = cronologico, `slice(0, 10)` per la data. Conta ogni valutazione `valid`,
+   anche con prove invalidate (la visita c'è stata); le `voided` no. Si usa `performedAt`, non `createdAt`: una valutazione
+   inserita oggi per una visita di settembre non deve far risultare il paziente "valutato oggi".
+2. **Ricalcolo completo in transazione, sempre**, nelle tre vie (`aggiungiValutazione`, `aggiungiValutazione` con `supersedes`,
+   `annullaValutazione`): prima delle scritture la transazione legge il paziente e
+   `assessmentsCol.where('status', '==', 'valid')` (uguaglianza su un campo: indice automatico, `firestore.index.json`
+   invariato); l'insieme finale è "valide lette − valutazione annullata (`supersedes` o `assessmentId`) + nuove", e
+   `lastAssessmentAt = max(performedAt)` o `null`, scritto con `tx.update(clientRef, …)` nella stessa transazione. Funzione pura
+   `latestAssessmentAt(assessments)` in un file nuovo **senza import** `functions/src/shared/lastAssessment.js` (usato da
+   callable e script di backfill). Solo server: il client legge il campo e non lo calcola, quindi nessuna copia speculare.
+   `annullaValutazione` oggi non legge il paziente (`annullaValutazione.js:32-48`): lo legge, `not-found` se manca.
+   Le due callable restituiscono anche `lastAssessmentAt`, così la lista si aggiorna senza rileggere (stesso schema di
+   `usePrivacyNotice(orgId, onClientUpdated)`, `ClientDashboard.jsx:110`).
+3. **Assente ≠ `null`.** `null` = nessuna valutazione valida (lo scrivono callable, script e `creaCliente` per i pazienti nuovi,
+   in `CLIENT_WITHOUT_LOGIN_DEFAULTS`, `creaCliente.js:35-42`); campo **assente** = non ancora calcolato: la card mostra solo
+   l'età, come oggi, mai un falso "nessuna valutazione". L'hosting nuovo è corretto anche prima del backfill.
+4. **Backfill** `scripts/backfill-last-assessment.mjs <service-account.json> [--apply]` (convenzione di
+   `sync-fasce-soccer.mjs`): dry-run di default; solo org con `hasAssessments` (capability da `functions/src/shared/modules.js`,
+   non stringa `'lipedema'`); per paziente una transazione con la stessa query e lo stesso helper, scrive solo se il valore
+   cambia (idempotente, sicuro in concorrenza con le callable). Output: solo conteggi e `orgId/clientId`, mai nomi né date.
+   Si lancia **dopo** il deploy functions (prima, una valutazione salvata con la callable vecchia resterebbe scoperta fino al
+   salvataggio successivo, che comunque ricalcola tutto).
+5. **TD-020:** `ts: Date.now()` in ogni nuovo campionamento, in `buildCampionamentoUpdate` e `buildNewClient` di **entrambe** le
+   copie (`functions/src/shared/gamification.js:75,191`, `src/utils/gamification.js:147-…,289-…`): `clientServerParity.test.js:118-136`
+   confronta già `campionamento` e `update` con timer finti e fallisce se cambia un solo lato. Lettura: `getLastTestDate` usa
+   `campionamenti[0].ts` se numero finito, altrimenti l'euristica attuale. Card PT/Soccer: con `ts` e anno (Europe/Rome) diverso
+   da quello corrente → "Ultimo test 27 nov 2025"; senza `ts` invariata (nessun anno: l'euristica è affidabile solo per
+   l'ordinamento entro 12 mesi). Nessun backfill di `ts` (l'anno dei vecchi campionamenti non è ricostruibile con certezza).
+6. **TD-016:** helper `formatShortDate(date = new Date())` = `toLocaleDateString('it-IT', { day: '2-digit', month: 'short',
+   timeZone: LOCAL_TIME_ZONE })` in `functions/src/shared/timezone.js` (resta senza dipendenze), usato in tutti i punti di
+   TD-016 (`chiudiSessione.js:51` — TD-016 dice 50 —, `shared/gamification.js:30,59,102,109,139,166`, `salvaXP.js:37`,
+   `salvaBia.js:69`, `salvaCampionamento.js:112,133`, `aggiornaProfiloCliente.js:39`). Formato invariato ("02 dic"): nessun
+   lettore cambia. Copia client: `src/utils/gamification.js:45,112,150,214,255,290` usa lo stesso helper da un nuovo
+   `src/utils/timezone.js` (`LOCAL_TIME_ZONE` + `formatShortDate`); `src/utils/lipedema.js:1281` diventa una ri-esportazione
+   (`export { LOCAL_TIME_ZONE } from './timezone'`), fuori dal blocco CORE (finisce a `:1272`), parità CORE intatta. Test di
+   parità nuovo al confine di mezzanotte (23:30Z = 00:30 a Roma del giorno dopo) sulle due copie; resta quello su
+   `LOCAL_TIME_ZONE` (`clientServerParity.test.js:534`).
+7. **Rules invariate.** Le whitelist dell'update diretto (`firestore.rules:184-188` trainer/org_admin, `:194` cliente) non
+   contengono `lastAssessmentAt`: nessun client può scriverlo. Si aggiunge solo un caso in `tests/rules/firestore.rules.test.js`
+   (trainer che scrive `lastAssessmentAt` → rifiutato) a protezione futura.
+
+**Alternative scartate:**
+- *Timestamp o ms*: `performedAt` non ha fuso; convertirlo introduce errori all'ora legale e un formato diverso dal resto del
+  modulo. *Solo `'YYYY-MM-DD'`*: perde l'ordine tra due visite nello stesso giorno, senza guadagno.
+- *Aggiornamento incrementale* (`max(attuale, nuove)` senza query): sbagliato per valutazioni retrodatate su doc non ancora
+  calcolati, per correzioni con data diversa e per l'annullamento dell'ultima; richiederebbe comunque la query in due casi su tre.
+- *Query composita `status` + `performedAt desc limit 1`*: serve un indice nuovo (il deploy indici non è in `deploy.yml`) per
+  risparmiare poche letture per salvataggio (decine di valutazioni per paziente).
+- *Ripiego client* (una query `assessments` per card): N letture per ogni apertura della lista, contro la regola costi.
+- *`createdAt` come data*: le valutazioni si inseriscono anche giorni dopo la visita.
+- *Lasciare UTC nelle date di log* (TD-016): tra 00:00 e 01:00/02:00 la data è del giorno prima, in log, campionamenti e notifiche.
+
+**Conseguenze:**
+- Un deploy functions (dev poi prod): cambiano `aggiungiValutazione`, `annullaValutazione`, `creaCliente`, `chiudiSessione`,
+  `salvaXP`, `salvaBia`, `salvaCampionamento`, `aggiornaProfiloCliente`; nessuna callable nuova (conteggio invariato: 40).
+  Nessuna modifica a rules o indici.
+- Ordine: functions dev → backfill dev → functions prod → backfill prod (via libera) → merge `dev → main` (hosting). Compatibile
+  in entrambi i versi: hosting vecchio + functions nuove ignora i campi in più (`lastAssessmentAt`, `ts`, campo extra nella
+  risposta) e il formato delle date non cambia; hosting nuovo + functions vecchie vede il campo assente (solo età) e
+  campionamenti senza `ts` (euristica).
+- Costo: ogni salvataggio/annullamento legge le valutazioni valide del paziente (decine di letture).
+- Fuori perimetro TD-016, da valutare a parte: `estendirRicorrenza.js:29` e `shared/calendarUtils.js:16`
+  (`toISOString().slice(0, 10)` su date di slot, problema diverso: date di calendario, non di log).
+- CLAUDE.md (modello Cliente e sezione Lipedema) va aggiornato con `lastAssessmentAt` e `campionamenti[].ts` a lavoro chiuso.
+- TD-016 e TD-020 passano a RESOLVED solo dopo il deploy functions prod.

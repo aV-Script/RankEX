@@ -896,6 +896,12 @@ Fix di una riga / typo: esenti (vedi "Quando saltare la pipeline").
 - Un agente `developer` per gruppo di task collegati, non uno per task; report compatto (formato in `developer.md`).
 - Spec Playwright nuove: eseguite almeno una volta prima del commit (preview locale su copia o hosting dev),
   non scritte "alla cieca" per la fine sprint (retro #21: 6 test rossi per errori di spec al primo run).
+  Spec `qa-dev` (girano solo contro l'hosting deployato): push del codice su `dev` (o `deploy:app:dev`, mai in parallelo a
+  `qa:dev`), run del solo spec nuovo con `--grep` sull'hosting dev, fix prima del merge su `main`; il report del developer
+  e la voce di sprint dicono "spec eseguito, N/N" (retro #25, AI 1).
+- AC di una voce UI che cita una tavola: riga "misure dalla tavola X" (posizioni, testi, cosa si vede a 360x640) estratta
+  dalla sessione principale dal file della tavola; ai developer si passa anche il path della tavola scaricata (retro #25, AI 2).
+- Allineamento al prototipo: stato di ogni tavola in `docs/PROTOTYPE-MAP.md` (misura del goal: % tavole allineate o superate).
 - Review: per voci S a basso rischio basta controllo AC + test verdi; `/code-review` medium per voci UI/dati,
   high come sopra. La sessione principale non ripete una review già fatta dal `code-reviewer`.
 - `docs/SPRINT.md` contiene solo lo sprint corrente e l'ultimo chiuso con la sua retro; gli sprint più vecchi stanno
@@ -1280,6 +1286,8 @@ cd functions && npm test
 2. Subito dopo, merge `dev → main` e push (via libera separato): `deploy.yml` → CI, hosting, rules. Annotare il run id.
    **Prima del push** la voce CHANGELOG dichiara i passi dell'utente dopo il deploy: smoke super_admin in sola lettura
    e banner RICARICA con una scheda della build vecchia aperta prima del push (esito scritto dall'utente o "non fatto").
+   Riga "esito: ___ / data" per ciascuno; se non fatti entro la chiusura dello sprint la voce di rilascio resta PARZIALE
+   (retro #25, AI 3). Smoke via Claude in Chrome: login dell'utente nella scheda del gruppo di Claude, navigazione in sola lettura.
 3. Controllare i run subito dopo il push: `gh run list --branch main --limit 5`, poi `gh run watch <id>` sul
    run "CI" e, a CI verde, su "Deploy to Firebase" (job `deploy-prod`). **Stop** se CI è rosso o se `deploy-prod`
    fallisce. **`deploy.yml` deve partire entro 10 minuti dalla fine della CI verde** (l'evento `workflow_run` può

@@ -1833,7 +1833,7 @@ passarlo.
   - Fuori: righe per test con valore grezzo (unita' + percentile per test) dal canvas `ClienteTest`: da spezzare in una story
     nuova se confermata dall'utente.
 - **Priority:** P2 (Sprint #22: spostata dal #21, decisione utente 13/11/2026 → #22)
-- **Status:** READY (Sprint #22)
+- **Status:** DONE (Sprint #22, `7bf495c` + `98406c2` + `fb08a28`; AC1-AC3 a 360 px). La parte "righe con valore grezzo" è la proposta 1 della review 4 (03/12)
 
 ### STORY-050 — Peso inserito dal cliente
 - **Contesto:** oggi `peso`/`altezza` li scrive solo il trainer (`MisureSection.jsx` montata `readonly` per il
@@ -1877,7 +1877,7 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   - [ ] `danger`: rosso pieno `#dc2626` con testo bianco (≥ 4,5:1), uguale in tutti i temi; `DeleteDialog` usa la variante
         invece dello stile a mano
   - [ ] `themes.config.test` misura anche danger e neutral (oggi misura accento, secondario, testo tenue, principale)
-- **Modulo:** tutti · **Priority:** P1 · **Taglia:** S · **Status:** READY (Sprint #24)
+- **Modulo:** tutti · **Priority:** P1 · **Taglia:** S · **Status:** DONE (Sprint #24, `2196aa0`)
 
 ### STORY-053 — Toast come la tavola StatoMessaggi
 - **Contesto:** review 1. Oggi tutti i toast spariscono dopo 3 s (`config/app.config.js:4` `TOAST_DURATION_MS`,
@@ -1888,7 +1888,7 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   - [ ] Fondo scuro con bordo colorato per esito, × con area di tocco ≥ 32 px e `aria-label`
   - [ ] Su mobile il toast sta 76 px sopra la barra di navigazione e non la copre (misura a 360×640)
   - [ ] `role="status"` per le conferme, `role="alert"` per gli errori; test Vitest sulla durata per variante
-- **Modulo:** tutti · **Priority:** P1 · **Taglia:** S · **Status:** READY (Sprint #24)
+- **Modulo:** tutti · **Priority:** P1 · **Taglia:** S · **Status:** DONE (Sprint #24, `2196aa0`)
 
 ### STORY-054 — Modal dal basso su mobile
 - **Contesto:** review 1. `Modal` in `src/components/ui/index.jsx:152` (`items-start lg:items-center`): sotto i 1024 px la
@@ -1897,7 +1897,7 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   - [ ] Sotto `lg` il `Modal` è un pannello ancorato in basso (bordi alti arrotondati, larghezza piena, `max-height` con scroll
         interno, safe-area in basso); da `lg` resta centrato
   - [ ] Focus trap ed Esc invariati; i dialog che usano `Modal` (ConfirmDialog e altri) cambiano tutti da un punto solo
-- **Modulo:** tutti · **Priority:** P2 · **Taglia:** S · **Status:** READY (Sprint #24)
+- **Modulo:** tutti · **Priority:** P2 · **Taglia:** S · **Status:** DONE (Sprint #24, `2196aa0`)
 
 ### STORY-055 — Eliminazione cliente/paziente con conferma del nome
 - **Contesto:** review 1. `client-dashboard/DeleteDialog.jsx:31-47` dice solo "Stai per eliminare X. Questa azione è
@@ -1909,7 +1909,7 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   - [ ] Bottone "ELIMINA DEFINITIVAMENTE" disabilitato finché il nome digitato non coincide (spazi esterni ignorati,
         maiuscole indifferenti)
   - [ ] Terminologia del modulo ("paziente" in Lipedema), nessun nome del paziente nei log o nell'audit
-- **Modulo:** tutti (tabella ambiente/modulo in SPRINT #24) · **Priority:** P2 · **Taglia:** S · **Status:** READY (Sprint #24)
+- **Modulo:** tutti (tabella ambiente/modulo in SPRINT #24) · **Priority:** P2 · **Taglia:** S · **Status:** DONE (Sprint #24, `2196aa0`)
 
 ### STORY-056 — Sessione in scadenza con conto alla rovescia
 - **Contesto:** review 1. `common/SessionWarningDialog.jsx:28-36`: "Sessione in scadenza · Verrai disconnesso a breve", solo
@@ -1918,13 +1918,13 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   - [ ] Titolo "Stai ancora lavorando?", conto alla rovescia mm:ss fino al logout, avviso che i dati non salvati si perdono
   - [ ] Due azioni: ESCI ORA (logout con audit, come oggi) e RESTA CONNESSO (azzera il timer)
   - [ ] Il conto alla rovescia è annunciato una volta (`aria-live` polite), non a ogni secondo
-- **Modulo:** tutti · **Priority:** P2 · **Taglia:** S · **Status:** READY (Sprint #24)
+- **Modulo:** tutti · **Priority:** P2 · **Taglia:** S · **Status:** DONE (Sprint #24, `2196aa0`)
 
 ### STORY-057 — Barra di navigazione dell'admin org
 - **Contesto:** review 1. 9 voci più il nome con `flex-wrap`: sotto i 1300 px circa va su due righe. Proposta: le tre voci
   dell'organizzazione in un menu "Organizzazione".
 - **Dependencies:** ridisegno sul canvas prima del codice (decisione utente 27/11/2026).
-- **Modulo:** tutti (org_admin) · **Priority:** P3 · **Taglia:** M · **Status:** BACKLOG — prima la tavola
+- **Modulo:** tutti (org_admin) · **Priority:** P3 · **Taglia:** M · **Status:** BACKLOG — tavole presenti (desktop a 9 voci, MobileMenu/MobileMembroMenu): sbloccabile, review 5 proposta 1 (03/12)
 
 ### STORY-058 — Rifiniture BASSA della review 1
 - **Contesto:** altezza minima 44 px dei bottoni (`Button` in `ui/index.jsx`), testi degli stati vuoti dalla tavola StatiVuoti
@@ -1939,7 +1939,7 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   - [ ] Bottoni ≥ 44 px, testi degli stati vuoti dalla tavola StatiVuoti, colori di partenza allineati al tema RankEX
   - [ ] Proposte 3, 4, 5, 11 come sopra, ognuna con test Vitest (funzione pura o `getVisibleTabIds`)
   - [ ] Nessuna differenza in Lipedema salvo il contatore piano (tabella in SPRINT #25 voce 8)
-- **Modulo:** tutti · **Priority:** P3 · **Taglia:** S×5 · **Status:** READY (Sprint #25)
+- **Modulo:** tutti · **Priority:** P3 · **Taglia:** S×5 · **Status:** DONE (Sprint #25, `b0e1da2`; stati vuoti di calendario e BIA non applicati)
 
 ### STORY-059 — Terminologia Lipedema residua
 - **Contesto:** smoke test prod del 27/11 e review 2. Tab "Allenamento" fissa (`client-dashboard/ClientDashboardHeader.jsx:15`,
@@ -1955,7 +1955,7 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   - [ ] Test Vitest della terminologia per i 4 casi (PT, GYM, Soccer, Lipedema) e caso spec in `e2e/qa-dev/tests/lipedema.spec.js`
         che elenca le tab visibili della scheda paziente
 - **Dependencies:** parola per "allenamento" decisa dall'utente (domanda aperta nel #24).
-- **Modulo:** Lipedema, con non regressione su PT/GYM/Soccer · **Priority:** P3 · **Taglia:** S · **Status:** READY (Sprint #24)
+- **Modulo:** Lipedema, con non regressione su PT/GYM/Soccer · **Priority:** P3 · **Taglia:** S · **Status:** DONE (Sprint #24, `2196aa0`; resta il testo server `functions/src/shared/terminology.js:46`)
 
 ### STORY-060 — `index.html` senza cache
 - **Contesto:** `firebase.json` dà `Cache-Control` solo agli asset con hash (`:27-28`, `:49-50`); `index.html` riceve il
@@ -1968,7 +1968,7 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
         `/assets/*.js` mostra ancora `immutable`; header di sicurezza (CSP, XFO) presenti in tutti e tre i casi
 - **Risks:** sovrapposizione delle regole `headers` di Firebase Hosting (una regola `**` vale anche per gli asset): verificare
   con `curl`, non a memoria. Cambia `firebase.json`: per il guard di deploy va committato prima di ogni deploy functions.
-- **Modulo:** tutti · **Priority:** P2 · **Taglia:** S · **Status:** READY (Sprint #24)
+- **Modulo:** tutti · **Priority:** P2 · **Taglia:** S · **Status:** DONE (Sprint #24, `279951e`)
 
 ### STORY-061 — Card della lista pazienti Lipedema (review 2, da decidere)
 - **Contesto:** `trainer/clients-page/ClientCard.jsx:35-36,50-53`: senza rank la card mostra solo iniziale e nome. Tavole Main,
@@ -1980,7 +1980,101 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   età e data dell'ultimo campionamento (da `client.campionamenti`, nessuna lettura in più), ordinamento "Ultimo test"
   (`utils/clientFilters.js`, con `hasPercentileTests`). Parte Lipedema (data ultima valutazione) in attesa della domanda A
   dello Sprint #25 (campo server = modifica a `functions/`).
-- **Modulo:** tutti · **Priority:** P2 · **Taglia:** M · **Status:** READY (Sprint #25) per PT/Soccer; Lipedema BLOCCATA
+- **Modulo:** tutti · **Priority:** P2 · **Taglia:** M · **Status:** DONE PT/Soccer (Sprint #25); parte Lipedema + TD-020 +
+  TD-016 sotto (Sprint #26 voce b, approccio ADR-024)
+
+#### STORY-061 parte Lipedema + TD-020 + TD-016 (Sprint #26 voce b, ADR-024, scope deciso dall'utente il 03/12)
+
+Ambiente: nessun `isDev`/`isProduction` coinvolto (`getModule` usa `isDev` solo per un `console.warn`,
+`config/modules.config.js:466-468`): stesso comportamento in dev (rankex-dev), UAT (nessun deploy: non verificato) e prod
+(fitquest-60a09). Differenza di **dati**: in prod l'org Lipedema reale ha pazienti con valutazioni già salvate → backfill
+obbligatorio anche in prod (in dev: `demo-lipedema` e `qa-lipedema`).
+
+| Modulo / ruolo (capability `config/modules.config.js:80-94`) | Oggi (letto il 03/12) | Atteso |
+|---|---|---|
+| PT (`:81`, `hasPercentileTests`) | `ClientCard.jsx:26-29,62-69`: "36 anni · Ultimo test 27 nov" da `campionamenti[0].date`; ordinamento "Ultimo test" (`clientFilters.js:27-28,58-65`, etichetta `ClientsPage.jsx:27`) con l'euristica dell'anno (`clientFilters.js:40-49`) | Come oggi; con `campionamenti[0].ts` (nuovo) ordinamento esatto e anno mostrato se diverso da quello corrente ("Ultimo test 27 nov 2025"); senza `ts` invariato |
+| GYM (= PT, solo terminologia `modules.config.js:182-190`) | Come PT | Come PT |
+| Soccer (`:86`) | Come PT con ruolo e fascia (`ClientCard.jsx:86-92`) | Come PT |
+| Lipedema (`:91`, `hasAssessments`, niente rank/gamification) | `ClientCard.jsx:41-42` iniziale grigia, nome, "N anni"; nessuna data; card = un unico `<button>` (`:36-38`); nessun ordinamento oltre al nome (`clientFilters.js:58-65`) | Card della tavola (AC sotto): età · ultima valutazione da `client.lastAssessmentAt`, avviso informativa, NUOVA VALUTAZIONE / REGISTRA INFORMATIVA + APRI SCHEDA da `lg`; ordinamento "Ultima valutazione". Mai valori dei test |
+| Lipedema staff_readonly (`ClientsPage.jsx:41` `useReadonly`) | Come Lipedema (la card non ha bottoni) | Layout MobileStaffPazienti a ogni larghezza: card cliccabile, nome + meta, nessun bottone, nessun avviso informativa |
+| PT/GYM/Soccer staff_readonly | Come PT (nessun bottone) | Invariato |
+| `moduleType` null (legacy) | Mappato a PT (`TrainerView.jsx:16`, `OrgAdminView.jsx:27`) | Come PT |
+| Modulo sconosciuto (`RESTRICTED_CAPABILITIES`, `modules.config.js:99-101`) | Iniziale, nome, età; solo ordinamento per nome | Invariato (nessuna data, nessun bottone) |
+| Server (tutti i moduli) | Date di log/notifiche in UTC (TD-016, punti in ADR-024 §6); campionamenti senza `ts` (`functions/src/shared/gamification.js:75`) | Date in Europe/Rome, formato invariato; `ts` in ogni nuovo campionamento |
+| Server Lipedema | `aggiungiValutazione.js:61-124` / `annullaValutazione.js:32-48` non toccano il doc paziente | Ricalcolano `lastAssessmentAt` nella stessa transazione (ADR-024 §2) |
+
+**Misure dalla tavola** (canvas, review 2; `MembroPazienti` = desktop 1440, più recente di `Main` che ha bottoni 38 px / 10 px
+e l'avviso "· valutazioni bloccate"; `MobilePazienti` e `MobileStaffPazienti` = 390):
+- *Da `lg`, professionista/org_admin:* card `rx-card`, padding 16, colonna con gap 14, raggio 4. Riga 1 (gap 12, centrata):
+  quadrato iniziale 44×44, raggio 4, bordo 1 px `--rx-accent-2` 35%, testo `--rx-accent-2` Montserrat 900 18 px; a destra colonna
+  gap 3: nome Montserrat 800 15 px, meta Inter 12 px `rgba(200,212,224,0.62)`. Riga 2 (solo senza informativa): avviso bordo
+  `rgba(251,191,36,0.35)`, fondo `rgba(251,191,36,0.08)`, testo `#fbbf24` 12 px, padding 8/10, raggio 3, testo esatto
+  "Informativa non registrata". Riga 3 (gap 8): due bottoni `flex: 1` outline, raggio 4, Montserrat 800 11 px, spaziatura 1.3 px,
+  altezza minima **44 px** (tavola 42: vale la regola dei 44 px di STORY-058): sinistro bordo e testo `--rx-accent`
+  "NUOVA VALUTAZIONE" (con informativa) oppure "REGISTRA INFORMATIVA" (senza); destro bordo bianco 12%, testo bianco
+  "APRI SCHEDA". Nessuna riga di valori dei test (in tavola c'è: esclusa, decisione utente).
+- *Sotto `lg`, professionista/org_admin:* card intera cliccabile, padding 14, gap 10; iniziale 40×40, 16 px; nome 15 px, meta
+  12 px; chevron "›" a destra; avviso con padding 7/10; **nessun bottone**.
+- *staff_readonly (tutte le larghezze):* card cliccabile in riga, padding 12/14, gap 12; iniziale 40×40, 16 px; nome 14 px,
+  meta 12 px, gap 3; nessun avviso, nessun bottone, nessun chevron.
+- *Meta:* "`{età}` anni · ultima valutazione `gg/mm`" (tavola desktop e staff; la mobile dice "valutata": si usa una sola
+  dicitura); anno aggiunto se diverso dall'anno corrente ("gg/mm/aaaa"); `lastAssessmentAt === null` → "· nessuna valutazione";
+  campo **assente** → solo "`{età}` anni"; età assente → la parte data da sola, con iniziale maiuscola.
+
+- **Acceptance Criteria (parte Lipedema):**
+  - [ ] Card Lipedema come "Misure dalla tavola" a 1366 e a 360 px, decisa da `hasAssessments` (mai `moduleType`/`isSoccer`);
+        nessun elemento interattivo annidato (oggi la card è un `<button>`: da `lg` diventa `<article>` con bottoni distinti)
+  - [ ] NUOVA VALUTAZIONE apre la scheda sulla tab Valutazioni (`{ initialTab: ASSESSMENTS_TAB_ID }`, `dashboardTabs.js:10`,
+        stesso percorso di VALUTA in `TodayPanel.jsx:74` e `useTrainerNav.js:29`); REGISTRA INFORMATIVA e APRI SCHEDA aprono la
+        scheda (l'informativa si registra dal pannello, `ClientSummaryPanel.jsx:153-155`)
+  - [ ] Nessun valore, risultato o stato di prova delle valutazioni nella lista, a nessuna larghezza né ruolo
+  - [ ] staff_readonly: nessun bottone che scrive e nessun REGISTRA INFORMATIVA
+  - [ ] Ordinamento "Ultima valutazione" con `hasAssessments` (più recente prima, assente/`null` in fondo); "Ultimo test" resta
+        con `hasPercentileTests`
+  - [ ] Dopo un salvataggio o un annullamento, tornando alla lista la data è quella nuova senza ricaricare la pagina (valore
+        restituito dalla callable → `onClientUpdated`)
+  - [ ] Server: `lastAssessmentAt` = `performedAt` della valutazione valida più recente o `null`, ricalcolato in transazione da
+        `aggiungiValutazione` (anche con `supersedes`) e `annullaValutazione`; annullare l'ultima valida riporta alla
+        precedente valida o a `null`; una valutazione retrodatata non sposta la data indietro
+  - [ ] Pazienti nuovi creati con `lastAssessmentAt: null`; backfill eseguito su rankex-dev e prod (dry-run, poi `--apply`,
+        poi un secondo dry-run con 0 differenze)
+  - [ ] Nessun client può scrivere `lastAssessmentAt` (rules invariate, caso nuovo nel test delle rules)
+- **Acceptance Criteria (TD-020, TD-016):**
+  - [ ] Ogni nuovo campionamento ha `ts` (ms) in entrambe le copie di `buildCampionamentoUpdate`/`buildNewClient`; parità verde
+  - [ ] `getLastTestDate` usa `ts` se presente, altrimenti l'euristica; card PT/Soccer con anno solo se `ts` e anno diverso
+  - [ ] Tutti i punti di TD-016 scrivono la data in Europe/Rome con lo stesso formato ("02 dic"); test al confine di mezzanotte
+        (23:30Z → giorno dopo) lato server e di parità
+- **Task:**
+  - **Functions** (un solo deploy, guard: tutto committato)
+    - [ ] F1 (S) `functions/src/shared/lastAssessment.js` (nuovo, senza import): `latestAssessmentAt(assessments)` + test
+    - [ ] F2 (M) `aggiungiValutazione.js` e `annullaValutazione.js`: query `status == 'valid'` in transazione prima delle
+          scritture, `tx.update(clientRef, { lastAssessmentAt })`, valore nella risposta; `annullaValutazione` legge il paziente
+    - [ ] F3 (S) `creaCliente.js:35-42`: `lastAssessmentAt: null` in `CLIENT_WITHOUT_LOGIN_DEFAULTS`
+    - [ ] F4 (S) `ts: Date.now()` nel campionamento: `shared/gamification.js:75,191` **e** `src/utils/gamification.js`
+          (`buildCampionamentoUpdate`, `buildNewClient`) — copia speculare, parità `clientServerParity.test.js:118-136`
+    - [ ] F5 (S) TD-016: `formatShortDate` in `shared/timezone.js`, usato nei punti di ADR-024 §6; client: `src/utils/timezone.js`
+          nuovo, `src/utils/gamification.js` (6 punti), `utils/lipedema.js:1281` ri-esporta `LOCAL_TIME_ZONE` (fuori CORE)
+    - [ ] F6 (S) Test: `functions/test/valutazioni.test.js` (mock: `collection().where()` + `tx.get` di una query → `{ docs }`):
+          prima valutazione, retrodatata, correzione con data diversa, annullamento dell'ultima (→ precedente) e dell'unica
+          (→ `null`), doc senza campo; test `formatShortDate` a 23:30Z; parità nuova al confine di mezzanotte
+  - **Script**
+    - [ ] S1 (S) `scripts/backfill-last-assessment.mjs <service-account.json> [--apply]` (ADR-024 §4); output solo conteggi e id
+  - **Client** (dopo F, stesso branch)
+    - [ ] C1 (S) `utils/clientFilters.js`: `getLastTestDate` con `ts`; data ultima valutazione da `lastAssessmentAt`;
+          `getAvailableSortKeys` con `hasAssessments`; formattazione "gg/mm[/aaaa]" e "27 nov[ 2025]" in funzioni pure + Vitest
+          (`__tests__/utils/clientFilters.test.js`)
+    - [ ] C2 (M) `ClientCard.jsx`: variante `hasAssessments` con le misure della tavola, ramo readonly; `ClientsPage.jsx:23-28`
+          etichetta "Ultima valutazione"; `useAssessments.js:83-104` + `ClientDashboard.jsx` passano `lastAssessmentAt` a
+          `onClientUpdated`
+    - [ ] C3 (S) `tests/rules/firestore.rules.test.js`: trainer che aggiorna `lastAssessmentAt` → rifiutato
+    - [ ] C4 (S) Runbook: caso nuovo (card Lipedema 1366/360, staff, data dopo salvataggio/annullamento); spec `qa:dev`:
+          estendere `e2e/qa-dev/tests/lipedema.spec.js` (card dopo una valutazione: data e assenza di valori; staff senza
+          bottoni), eseguito almeno una volta prima del commit
+  - **Rilascio:** functions dev → backfill dev → `qa:dev` → functions prod → backfill prod → merge `dev → main` (ogni passo prod
+    con via libera, un comando per chiamata). CLAUDE.md (modello Cliente, Lipedema) aggiornato a fine voce; TD-016/TD-020
+    RESOLVED dopo il deploy prod.
+- **Risks:** la query in transazione costa le letture delle valutazioni valide del paziente; il mock di `valutazioni.test.js`
+  non supporta query (va esteso); backfill in prod su dati sanitari: solo id e conteggi nell'output.
 
 ### STORY-064 — Riepilogo del campionamento su mobile (review 3, proposta 2)
 - **Contesto:** sotto `lg` `CampionamentoView.jsx:66-69` mostra solo INDIETRO/SALVA, il riepilogo con il rank proiettato è
@@ -1989,12 +2083,12 @@ modifica a `firestore.rules`. Ogni AC di UI va verificato a 1366 px e a 360×640
   - [ ] Sotto `lg` una barra compatta con "N di M test compilati" e il rank proiettato (stesso calcolo di `RankPreview`)
   - [ ] Nessun XP previsto (decisione utente 02/12); da `lg` invariato
   - [ ] Test Vitest sul conteggio dei test compilati
-- **Modulo:** PT, GYM, Soccer (Lipedema: non applicabile) · **Priority:** P2 · **Taglia:** S · **Status:** READY (Sprint #25)
+- **Modulo:** PT, GYM, Soccer (Lipedema: non applicabile) · **Priority:** P2 · **Taglia:** S · **Status:** DONE (Sprint #25, `b0e1da2` + `9a5a18b`)
 
 ### STORY-062 — Pannello "Oggi" nella lista pazienti (review 2, da decidere)
 - **Contesto:** tavole Main e MobilePazienti: appuntamenti del giorno con azione (VALUTA, CHIUDI, APRI). Assente in
   `trainer/ClientsPage.jsx`. Una lettura `getDocs` degli slot del giorno (nessun `onSnapshot`).
-- **Modulo:** Lipedema (da decidere se anche PT/Soccer) · **Priority:** P3 · **Taglia:** M · **Status:** BACKLOG — da decidere
+- **Modulo:** Lipedema (da decidere se anche PT/Soccer) · **Priority:** P3 · **Taglia:** M · **Status:** DONE (Sprint #25, `b0e1da2`; tutti i moduli, decisione B 02/12)
 
 ### STORY-063 — Scheda cliente con riepilogo fisso, per tutti i moduli (review 2 + review 3 proposta 10)
 | Modulo (capability da `config/modules.config.js:79-95`) | Comportamento atteso |
@@ -2059,4 +2153,4 @@ Ambiente: nessuna differenza dev / UAT / prod (nessun `isDev`/`isProduction` coi
 - **Dependencies:** nessuna lato backend. Voce wearable dello stesso sprint indipendente (chi arriva secondo aggiorna gli array
   attesi nei test). Tab bar resta nella testata: spostarla nella colonna destra è fuori scope (da proporre a ux se il canvas lo
   richiede).
-- **Modulo:** tutti · **Priority:** P3 · **Taglia:** L (063a M + 063b M) · **Status:** READY (Sprint #25)
+- **Modulo:** tutti · **Priority:** P3 · **Taglia:** L (063a M + 063b M) · **Status:** DONE (Sprint #25, `b0e1da2`)

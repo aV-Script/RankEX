@@ -1,7 +1,51 @@
 # Sprint — RankEX
 
-Gestito dallo Scrum Master. Un solo sprint attivo alla volta. Qui stanno lo sprint corrente (nessuno aperto: il #26 lo pianifica la sessione successiva) e l'ultimo chiuso con la sua retro;
+Gestito dallo Scrum Master. Un solo sprint attivo alla volta. Qui stanno lo sprint corrente e l'ultimo chiuso con la sua retro;
 gli sprint più vecchi sono in `docs/SPRINT-ARCHIVE.md` (non vanno cancellati: serve alla Retrospective).
+
+---
+
+## Sprint corrente
+
+# SPRINT #26 — Allineamento al prototipo: mappa, card Lipedema, review 4 e 5 — aperto il 2026-12-03
+
+**Goal:** l'app rispecchia il prototipo del canvas (`https://claude.ai/artifact/XxYxNXzRYT7gRLko4HEeuL`, 212 tavole). Misura:
+% tavole allineate o superate in `docs/PROTOTYPE-MAP.md` (69% all'apertura, 147/212). Debito tecnico e processo solo se servono
+a questo o costano poco.
+
+**Branch:** `feature/lipedema-module`, HEAD = `origin/dev` = `ffc57f2` all'apertura. Prod: hosting + rules `1088be8`
+(`deploy.yml` 47067725167), functions `478a157` (codice `fb08a28`), 40 callable `nodejs22`.
+
+**Vincoli:** `firestore.rules` invariate (ADR-024 le conferma); functions: deploy dev → backfill dev → `qa:dev` → functions prod
+(via libera, `checkPrev.mjs 478a157` prima di annotare il rollback) → backfill prod (via libera) → merge `dev → main`; ogni passo
+su prod con via libera, un comando per chiamata; banner RICARICA con una scheda `rankex-app` aperta nel gruppo di Claude PRIMA del
+push su `main`; mai deploy hosting mentre gira `qa:dev`; dati Lipedema: nessun nome di paziente o dato dell'org reale in docs,
+commit o spec.
+
+## Voci dello sprint
+| # | ID | Taglia | Chi | Review | Stato |
+|---|----|--------|-----|--------|-------|
+| a | Mappa `docs/PROTOTYPE-MAP.md`: una riga per tavola (area, stato, nota), dalle review 1-5 | S | sessione principale | - | DONE (03/12, da committare): 212 tavole, 137 allineate, 6 superate, 4 tavola da correggere, 42 differiscono, 23 non viste (calendario/gruppi/form comuni: la review 2 non le elenca) |
+| b | STORY-061 Lipedema (card lista: età, ultima valutazione, informativa, NUOVA VALUTAZIONE / REGISTRA INFORMATIVA + APRI SCHEDA, mai valori dei test) + `lastAssessmentAt` server + TD-020 (`ts` nel campionamento) + TD-016 (date Europe/Rome) + backfill | M | tech-lead → developer | /code-review high (dati sanitari, functions) | IN PROGRESS: ADR-024 fatto (tabella modulo/ruolo, misure dalla tavola, AC e task in BACKLOG → STORY-061); domande aperte 1-5 con risposta proposta adottata (sotto); developer al lavoro |
+| c | Review 4 (cliente e accesso, 24 tavole) e review 5 (admin org e super admin, 27 tavole): artifact con proposta per riga; le accettate diventano story in EPIC-012 | M | sessione principale | - | DONE (03/12): review 4 `https://claude.ai/artifact/WjdZYWUujJgGPQHhgGwsmN` (8 codice, 3 canvas), review 5 `https://claude.ai/artifact/6xbaAGC1DMan82YRkbQvYr` (7 codice, 2 canvas). Story da scrivere dopo le decisioni dell'utente |
+| d | Retro #25 AI 1-3 nei docs + pulizia stati BACKLOG | S | sessione principale | - | DONE (03/12, da committare): CLAUDE.md "Regole di efficienza" (spec qa-dev con `--grep` sull'hosting dev, misure dalla tavola, mappa) e "Deploy" passo 2 (esito / data, PARZIALE); `scrum-master.md` (misure, rilascio PARZIALE, mappa); BACKLOG: STORY-049, 052-056, 058-060, 062-064 → DONE, STORY-057 sbloccabile |
+| e | QA dal vivo del nuovo (1366 e 360×640) su rankex-dev, spec nuovi con `--grep` prima del merge, `qa:dev` completo dopo l'ultimo deploy dev | - | sessione principale | - | TODO |
+| f | Rilascio: functions prod, backfill prod, merge `dev → main`, CHANGELOG, smoke super_admin e banner RICARICA con esito / data | - | sessione principale + utente | - | TODO |
+| g | Retro #25 AI 4: 10 branch remoti già in `main` (comando nella retro #25) | S | utente | - | TODO (a mano) |
+
+Ordine: a, c, d subito; b dopo l'ADR; e dopo l'ultimo deploy dev; f con via libera.
+
+### Domande aperte voce b (ADR-024) — risposte proposte, adottate in attesa di conferma
+1. NUOVA VALUTAZIONE in card apre la scheda sulla tab Valutazioni (come VALUTA del pannello Oggi).
+2. REGISTRA INFORMATIVA in card apre la scheda (il pannello ha già il bottone), nessun `initialAction` nuovo.
+3. staff_readonly da desktop: layout di MobileStaffPazienti, senza APRI SCHEDA né avviso.
+4. staff_readonly non vede l'avviso "Informativa non registrata".
+5. "ultima valutazione" ovunque (la tavola mobile dice "valutata").
+6. CLAUDE.md (modello Cliente, Lipedema) aggiornato dalla sessione principale a fine voce con `lastAssessmentAt` e `campionamenti[].ts`.
+
+### Tabelle ambiente/modulo
+Voce b: tabella modulo/ruolo e ambiente in `docs/BACKLOG.md` → STORY-061 "parte Lipedema + TD-020 + TD-016" (file:riga letti
+dal tech-lead il 03/12) e in ADR-024. Nessuna voce usa `isDev`/`isProduction`.
 
 ---
 
