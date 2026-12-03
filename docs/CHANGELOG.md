@@ -55,8 +55,10 @@ build ok · lint ok · `test:run` 841/841 · `check:node-imports` ok · `test:ru
 QA dal vivo voce 10 (1366 e 360): vedi SPRINT #25 voce 10.
 
 ### Passi dell'utente dopo il deploy (dichiarati prima del push)
-- Smoke super_admin in sola lettura su `rankex-admin` (login, lista org, dettaglio PT e Soccer): esito: _da scrivere_.
-- Banner RICARICA con una scheda `rankex-app` della build `6065ae4` aperta prima del push: esito: _da scrivere_.
+- Smoke super_admin in sola lettura su `rankex-admin` (login, lista org, dettaglio PT e Soccer): esito: _da scrivere_
+  (03/12: dalla sessione solo la pagina di login, caricata senza errori in console; login non disponibile alla sessione).
+- Banner RICARICA con una scheda `rankex-app` della build `6065ae4` aperta prima del push: **non fatto** (nessuna
+  scheda vecchia aperta al push).
 
 ### Stato attuale della produzione (annotato prima del merge)
 - Hosting + rules prod: `origin/main` = **`6065ae4`** (`deploy.yml` 46986476129).

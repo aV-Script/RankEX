@@ -4,6 +4,122 @@ Sprint chiusi spostati da `docs/SPRINT.md` (che tiene solo lo sprint corrente e 
 Ordine: dal più recente. Contenuto copiato senza modifiche.
 
 
+# SPRINT #24 — Interfaccia, prima ondata (design e stati, Lipedema) — aperto il 2026-11-27, chiuso il 2026-12-02 (goal raggiunto, in prod; voce 1 PARZIALE, smoke autenticato e banner RICARICA non verificati)
+
+**Goal:** i componenti comuni seguono le tavole della review 1 (contrasto di neutral e danger, toast, modal dal basso su mobile,
+eliminazione con conferma del nome, sessione con conto alla rovescia), il modulo Lipedema non mostra più "Allenamento",
+"Trainer" o "Clienti", `index.html` non resta in cache dopo un deploy, e il segnale dei test torna pulito (BUG-042 e
+`lipedema.spec.js:103`). Se QA e pre-flight sono verdi, rilascio `dev → main` (solo hosting, con via libera).
+
+**Fonti:** review 1 `https://claude.ai/artifact/4GMo38ECoouHK71CPLPcpd`, review 2
+`https://claude.ai/artifact/WTgVYpedaBdKX8RtPaTn78`; story in `docs/BACKLOG.md` → EPIC-012. Decisione: lo sprint tocca solo
+le aree già passate in review (design/stati e Lipedema). Le proposte della review 2 (STORY-061…063) e le BASSA della review 1
+(STORY-058) non entrano: sono da decidere.
+
+**Branch:** `feature/lipedema-module`, HEAD = `origin/dev` = `93669ec` all'apertura (`git rev-parse` 27/11), più i docs di
+questa sessione (non ancora committati). Prod: hosting + rules `924734d`, functions `478a157` (codice `fb08a28`), 40 callable
+`nodejs22`. Non tracciati `lipidemia/`, `mobile-app/`.
+
+**Vincoli:** nessuna modifica a `firestore.rules` né a `functions/`; ogni passo su prod con via libera, un comando per chiamata;
+dati Lipedema: nessun nome di paziente o dato dell'org reale in docs, commit o spec.
+
+## Voci dello sprint
+| # | ID | Taglia | Chi | Review | Stato |
+|---|----|--------|-----|--------|-------|
+| 1 | Retro #23 AI 4: ADR in `docs/DECISIONS.md` sullo sblocco Lipedema senza DPA (rischio accettato 27/11) + orgId dell'org reale in CHANGELOG `[2026.11.27.2]` | S | sessione principale | - | PARZIALE: ADR-022 `279951e`; orgId non fornito al 02/12 → passa al #25 |
+| 2 | Retro #23 AI 5: regola in `.claude/agents/scrum-master.md` (voci con Chi = utente: chiedere "fatto fuori sessione?" prima della chiusura) | S | sessione principale | - | DONE (file non tracciato: `.claude/*` in .gitignore) |
+| 3 | STORY-060 no-cache `index.html` (`firebase.json`), provato su rankex-dev con `curl -I` | S | sessione principale | controllo AC | DONE `279951e`: `no-cache` su `/`, `/index.html`, `/clienti`, `/version.json` in rankex-app-dev e rankex-admin-dev; `/assets/*.js` ancora `immutable`; XFO presente (l'emulatore hosting locale non applica gli header: test valido solo sull'hosting) |
+| 4 | STORY-052 contrasto neutral/danger + STORY-054 modal dal basso (stesso file `ui/index.jsx`) | S+S | developer | /code-review medium | DONE `2196aa0` (contrasti misurati: danger 4,83:1, neutral 7,2:1 nei 7 temi) |
+| 5 | STORY-053 toast + STORY-056 sessione in scadenza | S+S | developer | /code-review medium | DONE `2196aa0` (posizione toast a 360 e dialog sessione non misurati dal vivo) |
+| 6 | STORY-055 eliminazione con conferma del nome | S | developer | /code-review high (cancellazione dati) | DONE `2196aa0`; QA dal vivo PT 1366 e Lipedema 360/1366: elenco per modulo, bottone disabilitato senza nome e con nome sbagliato, ANNULLA chiude |
+| 7 | STORY-059 terminologia Lipedema residua | S | developer | /code-review medium | DONE `2196aa0` ("Esercizi" / "Piano esercizi"); tab ESERCIZI vista dal vivo a 360 e 1366; spec STORY-059 verde. Resta il testo server `functions/src/shared/terminology.js:46` (notifica di fine scheda, non visibile in Lipedema: pazienti senza account) |
+| 8 | Retro #23 AI 2: BUG-042, `e2e/qa-dev/tests/lipedema.spec.js:103` instabile, login lento nel global setup di `qa:dev` | S | developer | controllo AC + test verdi | DONE `2196aa0`: E2E CI 46058126576 verde; `lipedema.spec.js` 7/7 sull'hosting dev a `2196aa0` (3 run verdi su 3 per "chiude un appuntamento") |
+| 9 | QA dal vivo sul nuovo (1366 e 360×640) su rankex-dev, `qa:dev` completo dopo l'ultimo deploy dev | - | sessione principale | - | DONE (02/12): a 360 su rankex-app-dev toast sopra la bottom nav (fondo 674, nav 681,5, non coperto), Modal "Nuova sessione" dal basso (larghezza 360, angoli sup. 16px, inf. 0), avviso sessione con orologio finto Playwright (trainer 8 h − 59 s: compare, focus dentro, RESTA CONNESSO chiude; a 360 copre la parte alta della bottom nav, è modale). `qa:dev` sull'hosting dev a `96efd0a`: 45/69 al 1° run completo, i 24 rossi tutti in `clientHomeLayout.spec.js` per precondizione scaduta (slot futuro del seed del 27/11 passato) → `qa:dev:seed` + rerun dello spec 24/24: **69/69**. Nessun bug |
+| 10 | Rilascio `dev → main` (solo hosting), CHANGELOG, smoke sola lettura | - | sessione principale | - | DONE (02/12): main `924734d..6065ae4`, CI 46931513192 verde ma `deploy.yml` non partito (evento perso, errori API GitHub 17:11-17:19 UTC) → rerun CI (attempt 2, via libera) → `deploy.yml` 46986476129 `deploy-prod` ok 22:35:57 UTC. HTTP: `version.json` 1796250942129 su entrambi i siti, `index.html` `no-cache`, `/assets/*.js` `immutable`, XFO. Smoke super_admin non fatto (login non disponibile alla sessione: a cura dell'utente); banner RICARICA non verificato (nessuna scheda vecchia aperta) |
+
+Ordine: 1-3 subito (docs e config), poi 4 → 5 → 6 → 7 con un agente `developer` per voce, 8 in parallelo; 9 solo dopo l'ultimo
+deploy dev, mai in parallelo a un deploy; 10 con via libera.
+
+## Tabella ambiente/modulo — voce 3 (STORY-060)
+| Caso | dev | UAT | prod |
+|------|-----|-----|------|
+| `index.html` e route riscritte (`firebase.json:24` e `:46`, rewrite `**` → `/index.html`; regola `**` `:31-39` e `:53-60` senza `Cache-Control`) | oggi default hosting `max-age=3600` (visto il 27/11) → dopo `no-cache`, da provare con `curl -I` su rankex-app-dev e rankex-admin-dev | nessun deploy UAT nel repo: non verificato | come dev, dopo il merge su `main` (`deploy.yml` → `deploy-prod`) |
+| Asset con hash (`firebase.json:27-28`, `:49-50`) | `public,max-age=31536000,immutable`: invariato | non verificato | invariato |
+| Moduli | nessuna differenza: header di hosting, uguali per PT/GYM/Soccer/Lipedema | - | - |
+
+## Tabella ambiente/modulo — voce 6 (STORY-055)
+| Modulo | Cosa elenca il dialog (capability da `config/modules.config.js:82-92`) | dev / prod |
+|--------|-------------------------------------------------------------------|------------|
+| PT / GYM (`personal_training`) | account (`hasClientLogin`), campionamenti (`hasPercentileTests`), BIA, note, obiettivi | uguale: nessun flag d'ambiente in `DeleteDialog.jsx:31-47` |
+| Soccer | account, campionamenti, note, obiettivi (niente BIA) | uguale |
+| Lipedema | valutazioni (`hasAssessments`), BIA, note; niente account né obiettivi; "paziente" da `terminology.client` (`ClientDashboard.jsx:528`) | uguale |
+| Legacy `moduleType` null | mappato a PT nei punti di ingresso (`TrainerView`), come PT | uguale |
+Flag riletti in `modules.config.js:80-93` all'apertura (27/11); il developer li riconferma prima di implementare.
+
+## Tabella ambiente/modulo — voce 7 (STORY-059)
+| Caso | PT / GYM / Soccer | Lipedema | dev / prod |
+|------|-------------------|----------|------------|
+| Tab scheda (`client-dashboard/ClientDashboardHeader.jsx:15` label fissa "Allenamento", `dashboardTabs.js:14`) | "Allenamento" invariato | parola decisa dall'utente | uguale, nessun flag d'ambiente |
+| Barre utilizzo dettaglio org (`admin/admin-pages/OrgDetailView.jsx:254,261`) | PT "Trainer/Clienti", GYM e Soccer dalla loro terminologia | "Professionisti/Pazienti" | uguale |
+| "Creato il" (`OrgDetailView.jsx:229`) | stesso fix per tutti i moduli | idem | uguale |
+
+## Chiusura sprint
+
+**Stato del repo a fine sprint (CHANGELOG `[2026.12.02]`, sezione "Esito del rilascio"):** hosting prod = `6065ae4` (main `924734d..6065ae4`, `deploy-prod` 46986476129 ok 22:35:57 UTC dopo rerun della CI 46931513192); rules, indici e `functions/` invariati (functions prod `478a157`, 40 callable `nodejs22`).
+
+### Completato
+- Voci 2-10 DONE; voce 1 PARZIALE (ADR-022 fatta, orgId dell'org Lipedema reale non fornito: passa al #25).
+- 5 commit nel range `93669ec..6065ae4`: 2 di codice/config (`279951e` no-cache, `2196aa0` UI), 3 docs. `qa:dev` 69/69 dopo reseed; E2E CI verde.
+
+### Non verificato
+| Cosa | Motivo |
+|------|--------|
+| Smoke super_admin post-deploy su `rankex-admin` | la sessione non ha credenziali: passo dell'utente |
+| Banner RICARICA su build vecchia | nessuna scheda aperta sulla build precedente |
+| Posizione toast a 360 e dialog sessione in scadenza | misurati solo parzialmente (voce 9) |
+| Costi Firebase a 24 ore | non controllati |
+
+### Debito emerso
+- TD-017/018/019 aperti (residui non bloccanti, `docs/TECH-DEBT.md`); TD-020 deliberatamente non aperto (dialog modale). Testo server `functions/src/shared/terminology.js:46` non toccato (vincolo: niente `functions/`).
+
+### Passa al #25
+- Azioni 1-5 sotto; voce 1 (orgId); TD-017/018/019.
+
+## Retrospettiva
+Dati (`git log --oneline 93669ec..6065ae4`, 02/12/2026): 5 commit (2 codice, 3 docs), 9 voci su 10 DONE + 1 PARZIALE, 1 rilascio hosting in prod. Non verificato: tempi per voce.
+
+**Verifica dei 5 action item del #23**
+1. `no-cache` su `index.html`: **raggiunto** (`279951e`, `curl -I` su dev e in prod: `no-cache` su `index.html`, `immutable` su `/assets/*.js`).
+2. Segnale test pulito (BUG-042, `lipedema.spec.js:103`, login): **raggiunto** (`2196aa0`, E2E CI verde, `lipedema.spec.js` 7/7). `qa:dev` NON al primo tentativo: 45/69 per altro motivo (vedi sotto).
+3. Superficie scheda Lipedema: **raggiunto** nella forma di voce 7 (terminologia, tab "Esercizi"); resta il testo server (`terminology.js:46`, non visibile).
+4. ADR sblocco senza DPA + orgId: **parziale** (ADR-022 fatta, orgId non fornito).
+5. Stato delle voci utente: **raggiunto** (regola in `scrum-master.md`, non tracciato); la voce 1 resta però aperta per un dato che manca.
+
+**WHAT WENT WELL**
+- Superficie UI chiusa in un solo commit (`2196aa0`) con contrasti misurati (4,83:1 e 7,2:1 in 7 temi) e QA dal vivo a 360/1366. Causa: regola "effetto visivo = una misura" (#21) e tabelle ambiente/modulo per voce.
+- Stato di prod sempre sicuro durante l'incidente di rilascio: solo hosting, functions e rules invariate, client vecchio compatibile. Causa: regola "si rilascia il layer compatibile" in CLAUDE.md.
+
+**WHAT WENT WRONG / WAS SLOW**
+- **`qa:dev` 45/69 al primo run.** ROOT CAUSE: `clientHomeLayout.spec.js` richiede uno slot FUTURO creato solo da `npm run qa:dev:seed` (data fissa del 27/11, scaduta il 02/12): precondizione temporale non autosufficiente, il fallimento non dice "seed scaduto". IMPACT: 24 rossi falsi, un giro di reseed + rerun. ACTION: azione 1.
+- **`deploy.yml` non partito dopo CI verde, scoperto dopo ~5h30.** ROOT CAUSE: il trigger `workflow_run` ha perso l'evento (errori API GitHub 17:11-17:19 UTC) e il controllo del passo 3 di "Rilascio in produzione" non era continuo: il polling è stato interrotto dagli stessi errori di rete e nessuno l'ha ripreso con un timeout. `deploy.yml` non ha un avvio manuale. IMPACT: prod ferma a `924734d` ~5h30 (stato sicuro), finestra A prolungata; sbloccato con `gh run rerun`. ACTION: azione 2.
+- **Passi del rilascio non eseguibili dalla sessione scoperti a rilascio fatto** (smoke autenticato, banner RICARICA). ROOT CAUSE: il CHANGELOG non dichiara in anticipo quali passi sono dell'utente. IMPACT: "Verifica post-deploy" incompleta senza una decisione esplicita. ACTION: azione 3.
+- **Voce 1 PARZIALE per due sprint di fila.** ROOT CAUSE: dipende da un dato (orgId) che solo l'utente ha, e non c'è una scadenza né un ripiego. IMPACT: ADR-022 senza il riferimento all'org reale. ACTION: azione 4.
+
+**WHAT CAUSED REWORK / BUGS**
+- Nessun bug nuovo in BUGS.md nello sprint. L'unico rework è il reseed del seed QA (azione 1).
+
+**WHAT CREATED TECHNICAL DEBT**
+- TD-017/018/019 aperti (residui non bloccanti). TD-020 non aperto per scelta (dialog modale).
+
+**ACTION ITEM per lo Sprint #25** (max 5; vincoli: deploy su prod solo con via libera uno per passo, comandi prod non concatenati)
+1. **Precondizione slot futuro autosufficiente in `clientHomeLayout.spec.js` (developer, ~1 h, review controllo AC).** Il global setup (o `beforeAll` dello spec) crea con Admin SDK uno slot a data relativa (domani) marcato `E2E-slot-<runId>` e lo cancella nel teardown; se manca, lo spec fallisce con "slot futuro assente: lanciare qa:dev:seed". *Fatto quando:* `qa:dev` 69/69 senza lanciare `qa:dev:seed` con il seed più vecchio di 7 giorni.
+2. **Riavvio e controllo attivo di `deploy.yml` (sessione principale, ~1 h).** Aggiungere `workflow_dispatch` a `deploy.yml` (job filtrati per branch scelto, non per `head_branch` della run), oppure documentare `gh run rerun <id CI>` in CLAUDE.md → "Rilascio in produzione" passo 3; più un controllo con timeout: dopo la CI verde, `gh run list --workflow deploy.yml` entro 10 min, altrimenti riavvio. Il polling interrotto da errori di rete va ripreso, non dato per fatto. *Fatto quando:* la procedura è in CLAUDE.md (e/o `workflow_dispatch` presente e provato su `dev`/rankex-dev) con il timeout scritto.
+3. **Passi dell'utente dichiarati in anticipo (sessione principale, ~15 min).** Nello script di sessione e nella voce CHANGELOG "in rilascio": elenco esplicito "a cura dell'utente" per smoke super_admin e banner RICARICA (con scheda vecchia aperta prima del deploy), con casella di esito. *Fatto quando:* il prossimo rilascio ha quell'elenco prima del push e nessun passo resta "non verificato" senza owner.
+4. **Voce 1: orgId reale o chiusura (utente, ~5 min).** L'utente fornisce l'orgId per CHANGELOG `[2026.11.27.2]`, oppure si scrive "non fornito, non annotato per scelta" e la voce è chiusa. Prima voce del #25 con scadenza a inizio sprint. *Fatto quando:* `grep` dell'orgId in CHANGELOG o dichiarazione di chiusura.
+5. **TD-017/018/019: valutare e chiudere il più economico (developer, ~2 h).** Scegliere in apertura quello con più impatto utente tra i tre; gli altri restano aperti con motivo. *Fatto quando:* almeno uno FIXED con test, gli altri con decisione scritta in TECH-DEBT.md.
+
+
+
 # SPRINT #23 — Go-live Lipedema in prod — aperto il 2026-11-27, chiuso il 2026-11-27 (goal raggiunto, in prod; qa:dev 65/66, E2E rosso per BUG-042, 3 difetti UI del modulo non registrati)
 
 **Goal:** Lipedema selezionabile in prod dal super_admin, provato con uno smoke test su un'org temporanea poi cancellata
