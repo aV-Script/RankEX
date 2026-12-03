@@ -4,6 +4,7 @@ import { requireOrgAccess }   from '../shared/auth.js'
 import { requireId }          from '../shared/validate.js'
 import { getOrgCapabilities, requireCapability } from '../shared/orgModule.js'
 import { validateVoidReason, ASSESSMENT_STATUS } from '../shared/lipedema.js'
+import { latestAssessmentAt } from '../shared/lastAssessment.js'
 import { getActorName, writeAudit, AUDIT_ASSESSMENT_VOIDED } from '../shared/actor.js'
 
 const REGION = 'europe-west1'
@@ -14,6 +15,7 @@ const REGION = 'europe-west1'
  * ripristinata. Qualunque professionista dell'org può annullare, non solo
  * l'autore (come per le note). Per una correzione con reinserimento si usa
  * aggiungiValutazione con `supersedes`, che annulla e salva insieme.
+ * Ricalcola `lastAssessmentAt` del paziente nella stessa transazione (ADR-024 §2).
  */
 export const annullaValutazione = onCall({ region: REGION }, async (request) => {
   const { orgId, clientId, assessmentId, voidReason } = request.data ?? {}
@@ -26,12 +28,19 @@ export const annullaValutazione = onCall({ region: REGION }, async (request) => 
   const db = getFirestore()
   requireCapability(await getOrgCapabilities(db, orgId), 'hasAssessments')
 
-  const ref = db.doc(`organizations/${orgId}/clients/${clientId}/assessments/${assessmentId}`)
+  const clientRef      = db.doc(`organizations/${orgId}/clients/${clientId}`)
+  const assessmentsCol = db.collection(`organizations/${orgId}/clients/${clientId}/assessments`)
+  const ref            = assessmentsCol.doc(assessmentId)
   const uid = request.auth.uid
 
   const voided = await db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref)
+    const [snap, clientSnap, validSnap] = await Promise.all([
+      tx.get(ref),
+      tx.get(clientRef),
+      tx.get(assessmentsCol.where('status', '==', ASSESSMENT_STATUS.VALID)),
+    ])
     if (!snap.exists) throw new HttpsError('not-found', 'Valutazione non trovata')
+    if (!clientSnap.exists) throw new HttpsError('not-found', 'Paziente non trovato')
     const assessment = snap.data()
     if (assessment.status !== ASSESSMENT_STATUS.VALID) {
       throw new HttpsError('failed-precondition', 'La valutazione è già annullata')
@@ -44,7 +53,11 @@ export const annullaValutazione = onCall({ region: REGION }, async (request) => 
       voidReason:   reason,
     }
     tx.update(ref, update)
-    return { testId: assessment.testId, ...update }
+    const lastAssessmentAt = latestAssessmentAt(
+      validSnap.docs.filter(valid => valid.id !== assessmentId).map(valid => valid.data()),
+    )
+    tx.update(clientRef, { lastAssessmentAt })
+    return { testId: assessment.testId, lastAssessmentAt, ...update }
   })
 
   // Soli identificativi: motivo, valori e note possono contenere dati sanitari

@@ -25,6 +25,7 @@ const SORT_LABELS = {
   rank:  'Rank',
   level: 'Livello',
   lastTest: 'Ultimo test',
+  lastAssessment: 'Ultima valutazione',
 }
 
 const ICON_CLIENTS = (

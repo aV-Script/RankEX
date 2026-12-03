@@ -32,13 +32,16 @@ const ANAGRAFICA_FIELDS_WITHOUT_LOGIN = [
 // senza esporre la scelta del profilo; l'upgrade è comunque rifiutato (ADR-008).
 // Nessun campo di gamification (xp/level/rank/stats/log/coins/badges...): un campo
 // assente non può essere mostrato per errore (ADR-010, STORY-031).
+// lastAssessmentAt: null = nessuna valutazione valida (ADR-024 §3); lo ricalcolano
+// aggiungiValutazione/annullaValutazione.
 const CLIENT_WITHOUT_LOGIN_DEFAULTS = {
-  categoria:     null,
-  profileType:   'complete',
-  misureHistory: [],
-  biaHistory:    [],
-  lastBia:       null,
-  clientAuthUid: null,
+  categoria:        null,
+  profileType:      'complete',
+  misureHistory:    [],
+  biaHistory:       [],
+  lastBia:          null,
+  clientAuthUid:    null,
+  lastAssessmentAt: null,
 }
 
 // Stessi limiti del wizard (src/utils/validation.js → validateBirthDate/validateNumber

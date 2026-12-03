@@ -4,6 +4,7 @@ import { requireOrgAccess } from '../shared/auth.js'
 import { buildXPUpdate } from '../shared/gamification.js'
 import { requireId, requireNumber, optionalString } from '../shared/validate.js'
 import { getOrgCapabilities, requireCapability } from '../shared/orgModule.js'
+import { formatShortDate } from '../shared/timezone.js'
 
 const REGION = 'europe-west1'
 const MAX_XP_PER_CALL = 1000
@@ -34,7 +35,7 @@ export const salvaXP = onCall({ region: REGION }, async (request) => {
       tx.set(db.collection(`organizations/${orgId}/notifications`).doc(), {
         clientId,
         message:   `Hai guadagnato ${xpToAdd} XP — ${safeNote || 'aggiunto dal trainer'}!`,
-        date:      new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }),
+        date:      formatShortDate(),
         type:      'xp',
         read:      false,
         createdAt: new Date().toISOString(),

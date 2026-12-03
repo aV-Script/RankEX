@@ -25,6 +25,7 @@ import { PLAN_COMPLETION_XP } from '../shared/constants.js'
 import { autoBadgeFields }    from '../shared/badges.js'
 import { getOrgModule }       from '../shared/orgModule.js'
 import { resolveSessionTerm, sessionCompletedMessage, sessionAbsenceMessage } from '../shared/terminology.js'
+import { formatShortDate } from '../shared/timezone.js'
 
 const REGION = 'europe-west1'
 
@@ -48,7 +49,7 @@ export const chiudiSessione = onCall({ region: REGION }, async (request) => {
   const clientsCol = db.collection(`organizations/${orgId}/clients`)
   const notifCol   = db.collection(`organizations/${orgId}/notifications`)
   const plansCol   = db.collection(`organizations/${orgId}/workoutPlans`)
-  const today      = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today      = formatShortDate()
   const { capabilities: { hasGamification }, moduleType, terminologyVariant } = await getOrgModule(db, orgId)
   const term       = resolveSessionTerm(moduleType, terminologyVariant)
 

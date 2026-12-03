@@ -4,6 +4,7 @@ import { requireOrgAccess } from '../shared/auth.js'
 import { buildProfileUpgrade } from '../shared/gamification.js'
 import { requireId } from '../shared/validate.js'
 import { getOrgCapabilities, requireCapability } from '../shared/orgModule.js'
+import { formatShortDate } from '../shared/timezone.js'
 
 const REGION = 'europe-west1'
 const PROFILE_TYPES = ['tests_only', 'bia_only', 'complete']
@@ -36,7 +37,7 @@ export const aggiornaProfiloCliente = onCall({ region: REGION }, async (request)
       tx.set(db.collection(`organizations/${orgId}/notifications`).doc(), {
         clientId,
         message:   'Il tuo profilo è stato aggiornato dal trainer.',
-        date:      new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }),
+        date:      formatShortDate(),
         type:      'upgrade',
         read:      false,
         createdAt: new Date().toISOString(),

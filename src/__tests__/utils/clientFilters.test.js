@@ -3,6 +3,7 @@ import {
   FILTER_ALL, SORT_KEYS,
   getAvailableSortKeys, resolveSortKey, getCategoriaFilterField,
   getCategoriaOptions, getFasciaOptions, filterAndSortClients, getLastTestDate,
+  formatLastTestDate, getLastAssessmentAt, formatLastAssessmentDate, formatAssessmentMeta,
 } from '../../utils/clientFilters.js'
 import { getModule, MODULES } from '../../config/modules.config.js'
 
@@ -37,8 +38,8 @@ describe('getAvailableSortKeys', () => {
     expect(getAvailableSortKeys(SOCCER)).toEqual(keys)
   })
 
-  it('lipedema: solo nome', () => {
-    expect(getAvailableSortKeys(LIPEDEMA)).toEqual([SORT_KEYS.NAME])
+  it('lipedema: nome e ultima valutazione (niente rank, livello, ultimo test)', () => {
+    expect(getAvailableSortKeys(LIPEDEMA)).toEqual([SORT_KEYS.NAME, SORT_KEYS.LAST_ASSESSMENT])
   })
 
   it('modulo sconosciuto: solo nome (default restrittivo)', () => {
@@ -176,5 +177,115 @@ describe('filterAndSortClients — ordinamento "Ultimo test"', () => {
   it('lipedema: la chiave ricade sul nome', () => {
     const sorted = filterAndSortClients(clients, [], { sortBy: SORT_KEYS.LAST_TEST }, LIPEDEMA)
     expect(names(sorted)).toEqual(['Anna', 'Bruno', 'Carlo', 'Dora'])
+  })
+
+  it('con ts l\'ordine è esatto anche oltre i 12 mesi', () => {
+    const withTs = [
+      { id: 'a', name: 'Anna',  campionamenti: [{ date: '27 nov', ts: new Date('2025-11-27T10:00:00Z').getTime() }] },
+      { id: 'b', name: 'Bruno', campionamenti: [{ date: '02 dic', ts: new Date('2026-12-02T10:00:00Z').getTime() }] },
+    ]
+    const sorted = filterAndSortClients(withTs, [], { sortBy: SORT_KEYS.LAST_TEST }, PT)
+    expect(names(sorted)).toEqual(['Bruno', 'Anna'])
+  })
+})
+
+describe('getLastTestDate — con ts (TD-020)', () => {
+  it('usa ts se è un numero finito, ignorando il testo della data', () => {
+    const ts = new Date('2025-11-27T10:00:00Z').getTime()
+    expect(getLastTestDate({ campionamenti: [{ date: '02 dic', ts }] }, new Date(2026, 11, 2))).toEqual(new Date(ts))
+  })
+
+  it('ts non numerico: euristica sul testo', () => {
+    expect(getLastTestDate({ campionamenti: [{ date: '15 nov', ts: 'x' }] }, new Date(2026, 11, 2))).toEqual(new Date(2026, 10, 15))
+  })
+})
+
+describe('formatLastTestDate', () => {
+  const NOW = new Date('2026-12-03T10:00:00Z')
+
+  it('stesso anno (Europe/Rome): senza anno', () => {
+    const ts = new Date('2026-11-27T10:00:00Z').getTime()
+    expect(formatLastTestDate({ campionamenti: [{ date: '27 nov', ts }] }, NOW)).toBe('27 nov')
+  })
+
+  it('anno diverso: anno aggiunto', () => {
+    const ts = new Date('2025-11-27T10:00:00Z').getTime()
+    expect(formatLastTestDate({ campionamenti: [{ date: '27 nov', ts }] }, NOW)).toBe('27 nov 2025')
+  })
+
+  it('l\'anno è quello di Roma: 23:30Z del 31 dicembre è già l\'anno dopo', () => {
+    const ts = new Date('2025-12-31T23:30:00Z').getTime()
+    expect(formatLastTestDate({ campionamenti: [{ date: '01 gen', ts }] }, NOW)).toBe('01 gen')
+  })
+
+  it('senza ts: il testo salvato, mai un anno inventato', () => {
+    expect(formatLastTestDate({ campionamenti: [{ date: '27 nov' }] }, NOW)).toBe('27 nov')
+  })
+
+  it('senza campionamenti: null', () => {
+    expect(formatLastTestDate({}, NOW)).toBeNull()
+    expect(formatLastTestDate({ campionamenti: [] }, NOW)).toBeNull()
+  })
+})
+
+describe('ultima valutazione (Lipedema, ADR-024)', () => {
+  const NOW = new Date('2026-12-03T10:00:00Z')
+
+  it('getLastAssessmentAt distingue null (nessuna valutazione) da assente', () => {
+    expect(getLastAssessmentAt({ lastAssessmentAt: '2026-11-12T09:30' })).toBe('2026-11-12T09:30')
+    expect(getLastAssessmentAt({ lastAssessmentAt: null })).toBeNull()
+    expect(getLastAssessmentAt({})).toBeUndefined()
+    expect(getLastAssessmentAt({ lastAssessmentAt: 'boh' })).toBeUndefined()
+    expect(getLastAssessmentAt({ lastAssessmentAt: 12 })).toBeUndefined()
+  })
+
+  it('formatLastAssessmentDate: gg/mm nell\'anno corrente, gg/mm/aaaa altrimenti', () => {
+    expect(formatLastAssessmentDate('2026-11-12T09:30', NOW)).toBe('12/11')
+    expect(formatLastAssessmentDate('2025-11-12T09:30', NOW)).toBe('12/11/2025')
+    expect(formatLastAssessmentDate('boh', NOW)).toBeNull()
+  })
+
+  it('formatLastAssessmentDate: l\'anno corrente è quello di Roma (31 dic 23:30Z = 1 gen)', () => {
+    expect(formatLastAssessmentDate('2026-12-31T22:00', new Date('2026-12-31T23:30:00Z'))).toBe('31/12/2026')
+    expect(formatLastAssessmentDate('2026-12-31T22:00', new Date('2026-12-31T20:00:00Z'))).toBe('31/12')
+  })
+
+  it('formatAssessmentMeta: età e data', () => {
+    expect(formatAssessmentMeta({ lastAssessmentAt: '2026-11-12T09:30' }, 36, NOW)).toBe('36 anni · ultima valutazione 12/11')
+  })
+
+  it('formatAssessmentMeta: null → nessuna valutazione', () => {
+    expect(formatAssessmentMeta({ lastAssessmentAt: null }, 36, NOW)).toBe('36 anni · nessuna valutazione')
+  })
+
+  it('formatAssessmentMeta: campo assente → solo età', () => {
+    expect(formatAssessmentMeta({}, 36, NOW)).toBe('36 anni')
+  })
+
+  it('formatAssessmentMeta: età assente → solo la parte data, iniziale maiuscola', () => {
+    expect(formatAssessmentMeta({ lastAssessmentAt: '2026-11-12T09:30' }, null, NOW)).toBe('Ultima valutazione 12/11')
+    expect(formatAssessmentMeta({ lastAssessmentAt: null }, null, NOW)).toBe('Nessuna valutazione')
+    expect(formatAssessmentMeta({}, null, NOW)).toBe('')
+  })
+
+  describe('ordinamento "Ultima valutazione"', () => {
+    const clients = [
+      { id: 'a', name: 'Anna',  lastAssessmentAt: '2026-10-10T09:00' },
+      { id: 'b', name: 'Bruno' },
+      { id: 'c', name: 'Carla', lastAssessmentAt: '2026-11-20T08:00' },
+      { id: 'd', name: 'Dora',  lastAssessmentAt: null },
+      { id: 'e', name: 'Elia',  lastAssessmentAt: '2026-11-20T15:00' },
+    ]
+
+    it('più recente prima (a pari giorno vale l\'ora), assente e null in fondo', () => {
+      const sorted = filterAndSortClients(clients, [], { sortBy: SORT_KEYS.LAST_ASSESSMENT }, LIPEDEMA)
+      expect(names(sorted).slice(0, 3)).toEqual(['Elia', 'Carla', 'Anna'])
+      expect(names(sorted).slice(3).sort()).toEqual(['Bruno', 'Dora'])
+    })
+
+    it('PT: la chiave ricade sul nome', () => {
+      const sorted = filterAndSortClients(clients, [], { sortBy: SORT_KEYS.LAST_ASSESSMENT }, PT)
+      expect(names(sorted)).toEqual(['Anna', 'Bruno', 'Carla', 'Dora', 'Elia'])
+    })
   })
 })

@@ -77,6 +77,10 @@ con terminologie, test e comportamenti UI diversi.
 - Sequenza di visita (STORY-042): solo navigazione client tra i form (`assessmentVisit.js`, stato in
   `ClientDashboard`). Nessun documento "visita": ogni test è una valutazione a sé, salvata alla conferma.
   `handleAddAssessment` restituisce `{ refreshed }`, la rilettura dello storico da cui si precompila il test successivo
+- Card lista pazienti (STORY-061, ADR-024): età, ultima valutazione (`client.lastAssessmentAt`, ricalcolato in transazione
+  da `functions/src/shared/lastAssessment.js`), avviso informativa; mai valori dei test. Riallineamento:
+  `scripts/backfill-last-assessment.mjs` (dry-run, `--apply` per scrivere). Date di log/notifiche in Europe/Rome
+  (`formatShortDate`, `src/utils/timezone.js` + `functions/src/shared/timezone.js`, parity test)
 
 ### Capability per modulo
 `getModule(moduleType)` (`config/modules.config.js`) restituisce flag espliciti per ogni
@@ -235,7 +239,9 @@ Import (nessun alias per `src/`, import relativi): `import { getPlanLimits, isAt
   level, xp, xpNext,
   rank, rankColor, media,
   stats:           {},
-  campionamenti:   [],
+  campionamenti:   [],   // ogni entry ha `ts: Date.now()` dallo Sprint #26 (TD-020; le vecchie no): la card mostra l'anno se diverso
+  lastAssessmentAt,      // solo lipedema: performedAt 'YYYY-MM-DDTHH:mm' dell'ultima valutazione valida | null (assente = non
+                         // calcolato). Scritto solo da aggiungi/annullaValutazione (ricalcolo in transazione) e dal backfill
   log:             [],   // ogni entry: { date, action, xp, ts } — ts: Date.now() usato da XPTrendChart
   sessionsPerWeek,
   biaHistory:      [],

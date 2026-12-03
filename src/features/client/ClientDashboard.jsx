@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, lazy, Suspense } from 'react'
 import { useClientRank }                    from '../../hooks/useClientRank'
 import { useReadonly }                       from '../../context/ReadonlyContext'
-import { useTrainerState }                   from '../../context/TrainerContext'
+import { useTrainerState, useTrainerDispatch, ACTIONS } from '../../context/TrainerContext'
 import { StatsSection, WarningNote }         from '../../components/ui'
 import { ActivityLog }                       from '../../components/ui'
 import { StatsChart }                        from './StatsChart'
@@ -106,7 +106,16 @@ export function ClientDashboard({ client, orgId, initialTab = null, onBack, onCa
 
   const { handleSaveBia, handleUpgradeProfile } = useBia()
   const { handleUpdateMisure }                  = useMisure()
-  const assessmentsState = useAssessments(orgId, client.id, { enabled: capabilities.hasAssessments })
+  const trainerDispatch  = useTrainerDispatch()
+  // La data dell'ultima valutazione la calcola il server: la scheda aperta e la lista pazienti
+  // la prendono dalla risposta della callable (stesso schema di usePrivacyNotice)
+  const handleLastAssessmentChange = useCallback((lastAssessmentAt) => {
+    trainerDispatch({ type: ACTIONS.SELECT_CLIENT, payload: { ...client, lastAssessmentAt } })
+    onClientUpdated?.({ id: client.id, lastAssessmentAt })
+  }, [client, trainerDispatch, onClientUpdated])
+  const assessmentsState = useAssessments(orgId, client.id, {
+    enabled: capabilities.hasAssessments, onLastAssessmentChange: handleLastAssessmentChange,
+  })
   const { handleRecordPrivacyNotice, handlePrivacyNoticeMissing } = usePrivacyNotice(orgId, onClientUpdated)
   // Valutazioni e BIA si salvano solo con l'informativa registrata (ADR-015 §1)
   const needsPrivacyNotice = requiresPrivacyNotice(capabilities) && !client.privacyNotice

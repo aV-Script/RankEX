@@ -1445,6 +1445,21 @@ export const RUNBOOK_SUITES = [
         ],
         expected: ['Il riepilogo sta nel pannello (da 1024 px colonna sticky, sotto testata compatta) e non nella tab Atleta; la tab iniziale è la prima visibile; CTA e azioni rispettano modulo, profilo e ruolo; ELIMINA chiede sempre il nome'],
       },
+      {
+        id: 'TP-097', usId: 'STORY-061', severity: 'important', title: 'Lista pazienti Lipedema: card con ultima valutazione, avviso informativa e azioni (1366 e 360 px)',
+        preconditions: 'rankex-dev con functions e hosting dev aggiornati e backfill `lastAssessmentAt` eseguito (ADR-024); org qa-lipedema (`npm run qa:dev:seed`): trainer e staff_readonly; un paziente con informativa e valutazioni, uno con informativa senza valutazioni, uno senza informativa; un\'org qa-pt con un cliente con campionamenti.',
+        steps: [
+          'Trainer a 1366 px: ogni card è un riquadro con iniziale 44×44, nome, "N anni · ultima valutazione gg/mm" (con anno se diverso dal corrente) e due bottoni alti almeno 44 px: NUOVA VALUTAZIONE (REGISTRA INFORMATIVA se manca l\'informativa, con avviso "Informativa non registrata" sopra) e APRI SCHEDA; nessun valore, risultato o stato di prova dei test',
+          'Paziente senza valutazioni: "· nessuna valutazione"; paziente non ancora calcolato (campo assente): solo l\'età',
+          'NUOVA VALUTAZIONE apre la scheda sulla tab Valutazioni; REGISTRA INFORMATIVA e APRI SCHEDA aprono la scheda',
+          'Salvare una valutazione dal paziente e tornare alla lista senza ricaricare: la data è quella della nuova valutazione; annullarla: la data torna alla precedente valida (o "nessuna valutazione" se era l\'unica); una valutazione retrodatata non sposta la data indietro',
+          'Ordina → "Ultima valutazione": più recente per primo, senza valutazioni in fondo',
+          'Trainer a 360 px: card intera cliccabile con chevron e, se manca, l\'avviso informativa; nessun bottone; nessuno scroll orizzontale',
+          'staff_readonly (1366 e 360 px): card cliccabile con nome e meta, nessun bottone, nessun avviso informativa',
+          'Org PT: la card mostra "Ultimo test gg mmm" e, per un campionamento di un anno diverso salvato dopo questo rilascio, anche l\'anno; ordinamento "Ultimo test" invariato',
+        ],
+        expected: ['La card Lipedema mostra età e data dell\'ultima valutazione senza mai valori dei test; la data si aggiorna dopo salvataggio e annullamento senza ricaricare; staff_readonly non ha bottoni né avviso'],
+      },
     ],
   },
 ]

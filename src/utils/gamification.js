@@ -6,6 +6,7 @@ import {
 } from '../constants'
 import { calcStatMedia } from './percentile'
 import { calcBiaXP }    from './bia'
+import { formatShortDate } from './timezone'
 
 // ── Streak sessioni ───────────────────────────────────────────────────────────
 // La streak conta sessioni consecutive chiuse con presenza.
@@ -42,10 +43,7 @@ export function calcSessionXP(baseXP, streak = 0) {
  */
 export function buildSessionUpdate(client, baseXP, label = 'Sessione') {
   const todayDate = new Date()
-  const todayStr = todayDate.toLocaleDateString('it-IT', {
-    day: '2-digit',
-    month: 'short'
-  })
+  const todayStr = formatShortDate(todayDate)
 
   const streak = updateSessionStreak(client, todayDate)
 
@@ -109,7 +107,7 @@ function calcLevelProgression(xp, xpNext, level) {
  */
 export function buildXPUpdate(client, xpToAdd, note) {
   const { xp, xpNext, level } = calcLevelProgression((client.xp ?? 0) + xpToAdd, client.xpNext ?? 500, client.level ?? 1)
-  const today = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today = formatShortDate()
   const entry = { date: today, action: note || `+${xpToAdd} XP aggiunto dal trainer`, xp: xpToAdd, ts: Date.now() }
   const log   = [entry, ...(client.log ?? [])].slice(0, LOG_MAX_ENTRIES)
   return { update: { xp, xpNext, level, log } }
@@ -147,7 +145,7 @@ function labelForTestValueKey(k, categoria) {
 export function buildCampionamentoUpdate(client, newStats, testValues) {
   const media   = calcStatMedia(newStats)
   const rankObj = getRankFromMedia(media)
-  const today   = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today   = formatShortDate()
 
   const prevStats = client.campionamenti?.[0]?.stats
 
@@ -166,7 +164,7 @@ export function buildCampionamentoUpdate(client, newStats, testValues) {
     else                      xpGain = 10
   }
 
-  const campionamento = { date: today, stats: newStats, tests: testValues, media }
+  const campionamento = { date: today, stats: newStats, tests: testValues, media, ts: Date.now() }
   const campionamenti = [campionamento, ...(client.campionamenti ?? [])].slice(0, MAX_CAMPIONAMENTI)
 
   const valStr = Object.entries(testValues)
@@ -211,7 +209,7 @@ export function buildCampionamentoUpdate(client, newStats, testValues) {
  * Costruisce l'update per una nuova misurazione BIA.
  */
 export function buildBiaUpdate(client, newBia) {
-  const today   = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today   = formatShortDate()
   const prevBia = client.lastBia ?? null
   const xpToAdd = calcBiaXP(newBia, prevBia)
 
@@ -252,7 +250,7 @@ export function buildBiaUpdate(client, newBia) {
  */
 export function buildProfileUpgrade(client, newProfileType) {
   const update = { profileType: newProfileType }
-  const today  = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today  = formatShortDate()
 
   if (newProfileType === 'complete') {
     if (client.profileType === 'tests_only') {
@@ -287,7 +285,7 @@ export function buildProfileUpgrade(client, newProfileType) {
  * @returns {object} documento cliente pronto per Firestore
  */
 export function buildNewClient(trainerId, formData, defaults) {
-  const today = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today = formatShortDate()
   const { testValues = {}, stats = {}, ...anagrafica } = formData
   const profileType = anagrafica.profileType ?? 'tests_only'
   // Speculare a functions/src/shared/gamification.js: senza stats nessun
@@ -313,7 +311,7 @@ export function buildNewClient(trainerId, formData, defaults) {
     rank:          hasCampionamento ? rankObj.label : 'F',
     rankColor:     hasCampionamento ? rankObj.color : '#4a5568',
     media:         hasCampionamento ? media : 0,
-    campionamenti: hasCampionamento ? [{ date: today, stats, tests: testValues, media }] : [],
+    campionamenti: hasCampionamento ? [{ date: today, stats, tests: testValues, media, ts: Date.now() }] : [],
     log: [{
       date:   today,
       action: hasCampionamento ? 'Primo campionamento effettuato' : 'Profilo creato',

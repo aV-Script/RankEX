@@ -7,6 +7,7 @@ import {
   validateAssessmentInput, validateVoidReason, patientAgeAt,
   ASSESSMENT_STATUS, MAX_TESTS_PER_VISIT, PRIVACY_NOTICE_MISSING,
 } from '../shared/lipedema.js'
+import { latestAssessmentAt } from '../shared/lastAssessment.js'
 import { getActorName, nowLocal, writeAudit, AUDIT_ASSESSMENT_VOIDED } from '../shared/actor.js'
 
 const REGION = 'europe-west1'
@@ -22,6 +23,10 @@ const REGION = 'europe-west1'
  * nello storico se l'utente abbandona a metà. La nuova resta nella stessa visita
  * della vecchia (stesso visitId). I documenti sono immutabili (rules: write
  * false): nessuna modifica in place.
+ *
+ * Nella stessa transazione ricalcola `lastAssessmentAt` sul paziente (ADR-024 §2):
+ * performedAt massimo tra le valutazioni valide dopo la scrittura, o null. Letto
+ * dal client per la card della lista; nessun client può scriverlo (rules).
  *
  * Rifiuta con failed-precondition se il paziente non ha l'informativa
  * registrata (ADR-015 §1) o se il modulo dell'org non prevede valutazioni.
@@ -62,6 +67,9 @@ export const aggiungiValutazione = onCall({ region: REGION }, async (request) =>
     const clientSnap = await tx.get(clientRef)
     if (!clientSnap.exists) throw new HttpsError('not-found', 'Paziente non trovato')
     const client = clientSnap.data()
+
+    // Letture prima di ogni scrittura (vincolo delle transazioni)
+    const validSnap = await tx.get(assessmentsCol.where('status', '==', ASSESSMENT_STATUS.VALID))
 
     if (!client.privacyNotice) {
       throw new HttpsError('failed-precondition', 'Informativa non registrata per questo paziente', { reason: PRIVACY_NOTICE_MISSING })
@@ -110,6 +118,12 @@ export const aggiungiValutazione = onCall({ region: REGION }, async (request) =>
       return { id: ref.id, ...data }
     })
 
+    const retainedValid = validSnap.docs
+      .filter(snap => snap.id !== supersedes)
+      .map(snap => snap.data())
+    const lastAssessmentAt = latestAssessmentAt([...retainedValid, ...docs])
+    tx.update(clientRef, { lastAssessmentAt })
+
     if (supersededRef) {
       tx.update(supersededRef, {
         status:       ASSESSMENT_STATUS.VOIDED,
@@ -120,14 +134,14 @@ export const aggiungiValutazione = onCall({ region: REGION }, async (request) =>
         supersededBy: docs[0].id,
       })
     }
-    return docs
+    return { docs, lastAssessmentAt }
   })
 
   if (supersedes) {
-    await writeAudit(db, request, AUDIT_ASSESSMENT_VOIDED, { orgId, clientId, assessmentId: supersedes, testId: saved[0].testId })
+    await writeAudit(db, request, AUDIT_ASSESSMENT_VOIDED, { orgId, clientId, assessmentId: supersedes, testId: saved.docs[0].testId })
   }
 
-  return { assessments: saved }
+  return { assessments: saved.docs, lastAssessmentAt: saved.lastAssessmentAt }
 })
 
 // ── Helper ────────────────────────────────────────────────────────────────────

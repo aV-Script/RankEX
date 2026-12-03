@@ -9,6 +9,7 @@ import {
   calcStatMedia,
 } from './constants.js'
 import { calcBiaXP } from './bia.js'
+import { formatShortDate } from './timezone.js'
 
 function calcLevelProgression(xp, xpNext, level) {
   let cur = xp, next = xpNext, lvl = level
@@ -27,7 +28,7 @@ export function calcSessionXP(baseXP, streak = 0) {
 
 export function buildSessionUpdate(client, baseXP, label = 'Sessione') {
   const todayDate = new Date()
-  const todayStr  = todayDate.toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const todayStr  = formatShortDate(todayDate)
   const streak    = (client.sessionStreak ?? 0) + 1
   const xpGain    = calcSessionXP(baseXP, streak)
 
@@ -56,7 +57,7 @@ export function buildSessionUpdate(client, baseXP, label = 'Sessione') {
 export function buildCampionamentoUpdate(client, newStats, testValues, logAction) {
   const media   = calcStatMedia(newStats)
   const rankObj = getRankFromMedia(media)
-  const today   = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today   = formatShortDate()
 
   const prevStats = client.campionamenti?.[0]?.stats
   let xpGain
@@ -72,7 +73,7 @@ export function buildCampionamentoUpdate(client, newStats, testValues, logAction
     else                      xpGain = 10
   }
 
-  const campionamento = { date: today, stats: newStats, tests: testValues, media }
+  const campionamento = { date: today, stats: newStats, tests: testValues, media, ts: Date.now() }
   const campionamenti = [campionamento, ...(client.campionamenti ?? [])].slice(0, MAX_CAMPIONAMENTI)
 
   // logAction arriva dal client: descrive i test con label/unit (constants/tests.js),
@@ -99,14 +100,14 @@ export function buildXPUpdate(client, xpToAdd, note) {
     client.xpNext ?? 500,
     client.level ?? 1,
   )
-  const today = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today = formatShortDate()
   const entry = { date: today, action: note || `+${xpToAdd} XP aggiunto dal trainer`, xp: xpToAdd, ts: Date.now() }
   const log   = [entry, ...(client.log ?? [])].slice(0, LOG_MAX_ENTRIES)
   return { update: { xp, xpNext, level, log } }
 }
 
 export function buildBiaUpdate(client, newBia) {
-  const today   = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today   = formatShortDate()
   const prevBia = client.lastBia ?? null
   const xpToAdd = calcBiaXP(newBia, prevBia)
 
@@ -136,7 +137,7 @@ export function buildBiaUpdate(client, newBia) {
 
 export function buildProfileUpgrade(client, newProfileType) {
   const update = { profileType: newProfileType }
-  const today  = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today  = formatShortDate()
 
   if (newProfileType === 'complete') {
     if (client.profileType === 'tests_only') {
@@ -163,7 +164,7 @@ export function buildProfileUpgrade(client, newProfileType) {
 }
 
 export function buildNewClient(trainerId, formData, defaults) {
-  const today = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })
+  const today = formatShortDate()
   const { testValues = {}, stats = {}, ...anagrafica } = formData
   const profileType = anagrafica.profileType ?? 'tests_only'
   // Il wizard non raccoglie più i test: senza stats non c'è un campionamento da
@@ -188,7 +189,7 @@ export function buildNewClient(trainerId, formData, defaults) {
     rank:          hasCampionamento ? rankObj.label : 'F',
     rankColor:     hasCampionamento ? rankObj.color : '#4a5568',
     media:         hasCampionamento ? media : 0,
-    campionamenti: hasCampionamento ? [{ date: today, stats, tests: testValues, media }] : [],
+    campionamenti: hasCampionamento ? [{ date: today, stats, tests: testValues, media, ts: Date.now() }] : [],
     log: [{
       date:   today,
       action: hasCampionamento ? 'Primo campionamento effettuato' : 'Profilo creato',

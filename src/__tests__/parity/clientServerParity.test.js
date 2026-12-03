@@ -29,6 +29,7 @@ import * as serverBadges  from '../../../functions/src/shared/badges.js'
 import { MAX_RECURRENCE_SLOTS as CLIENT_MAX_REC } from '../../utils/calendarUtils.js'
 import { MAX_RECURRENCE_SLOTS as SERVER_MAX_REC } from '../../../functions/src/shared/calendarUtils.js'
 import * as clientLipedema from '../../utils/lipedema.js'
+import * as clientTimezone from '../../utils/timezone.js'
 import * as serverLipedema from '../../../functions/src/shared/lipedema.js'
 import * as serverTimezone from '../../../functions/src/shared/timezone.js'
 import * as serverTerminology from '../../../functions/src/shared/terminology.js'
@@ -133,6 +134,31 @@ describe('Gamification', () => {
   ])('buildNewClient %s', (_label, form) => {
     const defaults = { xp: 0, xpNext: 500, level: 1 }
     expect(serverGame.buildNewClient('t1', form, defaults)).toEqual(clientGame.buildNewClient('t1', form, defaults))
+  })
+})
+
+describe('Gamification — data di log e campionamento a mezzanotte (TD-016, TD-020)', () => {
+  beforeAll(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-23T23:30:00Z')) })
+  afterAll(() => { vi.useRealTimers() })
+
+  it('la data è quella di Roma (24 ott) in entrambe le copie, campionamento con ts', () => {
+    const client = { campionamenti: [], log: [] }
+    const c = clientGame.buildCampionamentoUpdate(client, { forza: 50 }, { sprint_20m: 3.4 })
+    const s = serverGame.buildCampionamentoUpdate(client, { forza: 50 }, { sprint_20m: 3.4 }, c.update.log[0].action)
+    expect(c.campionamento).toMatchObject({ date: '24 ott', ts: Date.now() })
+    expect(s.campionamento).toEqual(c.campionamento)
+    expect(serverGame.buildXPUpdate(client, 10).update.log[0].date).toBe('24 ott')
+    expect(clientGame.buildXPUpdate(client, 10).update.log[0].date).toBe('24 ott')
+    expect(serverGame.buildSessionUpdate(client, 10).update.log[0].date).toBe('24 ott')
+    expect(clientGame.buildSessionUpdate(client, 10).update.log[0].date).toBe('24 ott')
+  })
+
+  it('buildNewClient: il primo campionamento ha ts in entrambe le copie', () => {
+    const form = { name: 'B', profileType: 'tests_only', stats: { forza: 60 }, testValues: { x: 1 } }
+    const defaults = { xp: 0, xpNext: 500, level: 1 }
+    const s = serverGame.buildNewClient('t1', form, defaults)
+    expect(s.campionamenti[0]).toMatchObject({ date: '24 ott', ts: Date.now() })
+    expect(clientGame.buildNewClient('t1', form, defaults)).toEqual(s)
   })
 })
 
@@ -532,6 +558,26 @@ describe('Lipedema — valutazioni e informativa (ADR-014 rischio #3)', () => {
 
   it('stesso fuso degli studi per "adesso" e "non futura" (client = server)', () => {
     expect(clientLipedema.LOCAL_TIME_ZONE).toBe(serverTimezone.LOCAL_TIME_ZONE)
+  })
+
+  it('LOCAL_TIME_ZONE di utils/timezone e la ri-esportazione di lipedema coincidono con il server', () => {
+    expect(clientTimezone.LOCAL_TIME_ZONE).toBe(serverTimezone.LOCAL_TIME_ZONE)
+  })
+
+  it('formatShortDate al confine di mezzanotte: 23:30Z è già il giorno dopo a Roma (client = server)', () => {
+    const lateEvening = new Date('2026-10-23T23:30:00Z')   // 01:30 del 24 ott a Roma (CEST)
+    expect(serverTimezone.formatShortDate(lateEvening)).toBe('24 ott')
+    expect(clientTimezone.formatShortDate(lateEvening)).toBe(serverTimezone.formatShortDate(lateEvening))
+  })
+
+  it.each([
+    ['2026-03-28T23:30:00Z', '29 mar'],   // notte del passaggio all'ora legale (CET +1)
+    ['2026-10-24T22:30:00Z', '25 ott'],   // notte del ritorno all'ora solare (ancora CEST +2)
+    ['2026-12-31T23:30:00Z', '01 gen'],   // inverno, cambio anno (CET +1)
+  ])('formatShortDate al cambio ora / anno: %s → %s a Roma (client = server)', (iso, expected) => {
+    const date = new Date(iso)
+    expect(serverTimezone.formatShortDate(date)).toBe(expected)
+    expect(clientTimezone.formatShortDate(date)).toBe(expected)
   })
 })
 

@@ -5,6 +5,7 @@ import { buildBiaUpdate } from '../shared/gamification.js'
 import { requireId, pickAllowed } from '../shared/validate.js'
 import { getOrgCapabilities } from '../shared/orgModule.js'
 import { requiresPrivacyNotice, PRIVACY_NOTICE_MISSING } from '../shared/lipedema.js'
+import { formatShortDate } from '../shared/timezone.js'
 
 const REGION = 'europe-west1'
 
@@ -66,7 +67,7 @@ export const salvaBia = onCall({ region: REGION }, async (request) => {
         message:   isFirstMeasurement
           ? `Prima misurazione BIA completata! +${xpEarned} XP`
           : `BIA aggiornata — +${xpEarned} XP guadagnati!`,
-        date:      new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }),
+        date:      formatShortDate(),
         type:      'bia',
         read:      false,
         createdAt: new Date().toISOString(),

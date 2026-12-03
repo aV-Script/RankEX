@@ -9,6 +9,7 @@ import { applyFormula }            from '../shared/formulas.js'
 import { resolveCategoria }        from '../shared/soccer.js'
 import { autoBadgeFields }         from '../shared/badges.js'
 import { getOrgCapabilities, requireCapability } from '../shared/orgModule.js'
+import { formatShortDate } from '../shared/timezone.js'
 
 const REGION = 'europe-west1'
 
@@ -109,7 +110,7 @@ export const salvaCampionamento = onCall({ region: REGION }, async (request) => 
         tx.set(db.collection(`organizations/${orgId}/notifications`).doc(), {
           clientId,
           message:   `Obiettivo raggiunto: ${goal.testLabel} — ${achievedValue}° percentile!`,
-          date:      new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }),
+          date:      formatShortDate(),
           type:      'goal',
           read:      false,
           createdAt: new Date().toISOString(),
@@ -130,7 +131,7 @@ export const salvaCampionamento = onCall({ region: REGION }, async (request) => 
       tx.set(db.collection(`organizations/${orgId}/notifications`).doc(), {
         clientId,
         message,
-        date:      new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }),
+        date:      formatShortDate(),
         type:      rankChanged ? 'rank' : 'xp',
         read:      false,
         createdAt: new Date().toISOString(),

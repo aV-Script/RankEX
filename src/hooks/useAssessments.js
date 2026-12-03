@@ -17,8 +17,11 @@ const LOAD_ERROR = 'Impossibile caricare le valutazioni'
  * @param {string}  clientId
  * @param {object}  [options]
  * @param {boolean} [options.enabled=true] — false nei moduli senza valutazioni
+ * @param {(lastAssessmentAt: string|null) => void} [options.onLastAssessmentChange] — dopo un
+ *   salvataggio o un annullamento, con la data dell'ultima valutazione calcolata dal server
+ *   (allinea la lista pazienti senza rileggerla)
  */
-export function useAssessments(orgId, clientId, { enabled = true } = {}) {
+export function useAssessments(orgId, clientId, { enabled = true, onLastAssessmentChange } = {}) {
   const { success: toastSuccess, error: toastError } = useToast()
   const [assessments, setAssessments] = useState([])
   const [isLoading,   setIsLoading]   = useState(enabled)
@@ -81,27 +84,31 @@ export function useAssessments(orgId, clientId, { enabled = true } = {}) {
    * Rilancia l'errore di salvataggio: il form resta aperto con i dati inseriti.
    */
   const handleAddAssessment = useCallback(async (tests, correction) => {
+    let lastAssessmentAt
     try {
-      await addAssessmentUseCase(orgId, clientId, tests, correction)
+      ({ lastAssessmentAt } = await addAssessmentUseCase(orgId, clientId, tests, correction))
     } catch (err) {
       toastError(getFirebaseErrorMessage(err, 'Impossibile salvare la valutazione'))
       throw err
     }
     toastSuccess(correction?.supersedes ? 'Valutazione corretta' : 'Valutazione salvata')
+    onLastAssessmentChange?.(lastAssessmentAt)
     return { refreshed: refreshAfterSave() }
-  }, [orgId, clientId, refreshAfterSave, toastSuccess, toastError])
+  }, [orgId, clientId, refreshAfterSave, onLastAssessmentChange, toastSuccess, toastError])
 
   /** Rilancia l'errore: il dialog resta aperto con il motivo inserito. */
   const handleVoidAssessment = useCallback(async (assessmentId, voidReason) => {
+    let lastAssessmentAt
     try {
-      await voidAssessmentUseCase(orgId, clientId, assessmentId, voidReason)
+      ({ lastAssessmentAt } = await voidAssessmentUseCase(orgId, clientId, assessmentId, voidReason))
     } catch (err) {
       toastError(getFirebaseErrorMessage(err, 'Impossibile annullare la valutazione'))
       throw err
     }
     toastSuccess('Valutazione annullata')
+    onLastAssessmentChange?.(lastAssessmentAt)
     reload()
-  }, [orgId, clientId, reload, toastSuccess, toastError])
+  }, [orgId, clientId, reload, onLastAssessmentChange, toastSuccess, toastError])
 
   return { assessments, isLoading, loadError, reload, handleAddAssessment, handleVoidAssessment }
 }

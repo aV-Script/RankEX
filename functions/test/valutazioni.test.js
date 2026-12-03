@@ -24,9 +24,16 @@ vi.mock('firebase-admin/firestore', () => {
     exists: db.docs.has(path),
     data:   () => structuredClone(db.docs.get(path)),
   })
+  const runQuery = ({ path, field, value }) => ({
+    docs: [...db.docs.keys()]
+      .filter(key => key.startsWith(`${path}/`) && !key.slice(path.length + 1).includes('/') && db.docs.get(key)[field] === value)
+      .map(snapshot),
+  })
   const ref = path => ({ path, id: path.split('/').pop(), get: async () => snapshot(path) })
   const collection = path => ({
     doc: id => ref(`${path}/${id ?? `auto${++db.autoId}`}`),
+    // Solo where('campo', '==', valore) come nelle callable (ADR-024 §2)
+    where: (field, _op, value) => ({ isQuery: true, path, field, value }),
     add: async data => { if (path === 'audit_logs') db.audit.push(data) },
   })
   return {
@@ -36,7 +43,7 @@ vi.mock('firebase-admin/firestore', () => {
       runTransaction: async fn => {
         const writes = []
         const tx = {
-          get:    async target => snapshot(target.path),
+          get:    async target => target.isQuery ? runQuery(target) : snapshot(target.path),
           set:    (target, data) => writes.push(() => db.docs.set(target.path, structuredClone(data))),
           update: (target, data) => writes.push(() => db.docs.set(target.path, { ...db.docs.get(target.path), ...structuredClone(data) })),
         }
@@ -267,7 +274,7 @@ describe('aggiungiValutazione — 2MWT', () => {
   it('nessun XP, log o notifica sul paziente', async () => {
     const prima = structuredClone(db.docs.get(CLIENT))
     await call('trainer1')
-    expect(db.docs.get(CLIENT)).toEqual(prima)
+    expect(db.docs.get(CLIENT)).toEqual({ ...prima, lastAssessmentAt: TWO_MWT.performedAt })
     expect([...db.docs.keys()].some(path => path.includes('/notifications/'))).toBe(false)
   })
 })
@@ -538,6 +545,86 @@ describe('annullaValutazione', () => {
 
   it('valutazione inesistente → not-found', async () => {
     await expect(call('trainer1', { assessmentId: 'nope' })).rejects.toMatchObject({ code: 'not-found' })
+  })
+})
+
+describe('lastAssessmentAt sul paziente (ADR-024)', () => {
+  const lastAt = () => db.docs.get(CLIENT).lastAssessmentAt
+  const put = (id, performedAt, status = 'valid') => db.docs.set(`${ASSESS}/${id}`, { testId: 'lipedema_2mwt', status, performedAt })
+  const add = (performedAt, data) => aggiungiValutazione(req('trainer1', { tests: [{ ...TWO_MWT, performedAt }], ...data }))
+
+  it('prima valutazione: la sua performedAt, anche nella risposta', async () => {
+    const res = await add('2026-10-20T09:00')
+    expect(lastAt()).toBe('2026-10-20T09:00')
+    expect(res.lastAssessmentAt).toBe('2026-10-20T09:00')
+  })
+
+  it('valutazione retrodatata: la data non torna indietro', async () => {
+    put('a1', '2026-10-25T09:00')
+    await add('2026-09-10T09:00')
+    expect(lastAt()).toBe('2026-10-25T09:00')
+  })
+
+  it('più recente di tutte: la sposta avanti', async () => {
+    put('a1', '2026-10-25T09:00')
+    await add('2026-10-29T09:00')
+    expect(lastAt()).toBe('2026-10-29T09:00')
+  })
+
+  it('documento senza campo (non ancora calcolato) e valutazioni esistenti: ricalcolo completo', async () => {
+    put('a1', '2026-10-27T09:00')
+    expect(db.docs.get(CLIENT)).not.toHaveProperty('lastAssessmentAt')
+    await add('2026-09-10T09:00')
+    expect(lastAt()).toBe('2026-10-27T09:00')
+  })
+
+  it('le valutazioni annullate non contano', async () => {
+    put('a1', '2026-10-28T09:00', 'voided')
+    await add('2026-10-10T09:00')
+    expect(lastAt()).toBe('2026-10-10T09:00')
+  })
+
+  it('correzione con data diversa: la vecchia esce dal calcolo, conta la nuova', async () => {
+    put('old1', '2026-10-28T09:00')
+    db.docs.set(`${ASSESS}/old1`, { ...db.docs.get(`${ASSESS}/old1`), visitId: 'v' })
+    put('a2', '2026-10-15T09:00')
+    await add('2026-10-20T09:00', { supersedes: 'old1', voidReason: 'Data sbagliata' })
+    expect(lastAt()).toBe('2026-10-20T09:00')
+  })
+
+  it('annullare la più recente riporta alla precedente valida', async () => {
+    put('a1', '2026-10-10T09:00')
+    put('a2', '2026-10-25T09:00')
+    const res = await annullaValutazione(req('trainer1', { assessmentId: 'a2', voidReason: 'Errore' }))
+    expect(lastAt()).toBe('2026-10-10T09:00')
+    expect(res.lastAssessmentAt).toBe('2026-10-10T09:00')
+  })
+
+  it('annullare la sola valida → null', async () => {
+    put('a1', '2026-10-10T09:00')
+    const res = await annullaValutazione(req('trainer1', { assessmentId: 'a1', voidReason: 'Errore' }))
+    expect(lastAt()).toBeNull()
+    expect(res.lastAssessmentAt).toBeNull()
+  })
+
+  it('annullare una non ultima non cambia la data', async () => {
+    put('a1', '2026-10-10T09:00')
+    put('a2', '2026-10-25T09:00')
+    await annullaValutazione(req('trainer1', { assessmentId: 'a1', voidReason: 'Errore' }))
+    expect(lastAt()).toBe('2026-10-25T09:00')
+  })
+
+  it('annulla: paziente inesistente → not-found, nulla cambia', async () => {
+    put('a1', '2026-10-10T09:00')
+    db.docs.delete(CLIENT)
+    await expect(annullaValutazione(req('trainer1', { assessmentId: 'a1', voidReason: 'Errore' }))).rejects.toMatchObject({ code: 'not-found' })
+    expect(db.docs.get(`${ASSESS}/a1`).status).toBe('valid')
+  })
+
+  it('se il commit fallisce il paziente non cambia', async () => {
+    db.failCommit = true
+    await expect(add('2026-10-20T09:00')).rejects.toThrow('commit fallito')
+    expect(db.docs.get(CLIENT)).not.toHaveProperty('lastAssessmentAt')
   })
 })
 

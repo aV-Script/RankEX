@@ -118,6 +118,7 @@ describe('creaCliente — modulo senza login (lipedema)', () => {
       biaHistory:    [],
       lastBia:       null,
       trainerId:     'trainer1',
+      lastAssessmentAt: null,
     })
     for (const field of GAMIFICATION_FIELDS) expect(doc).not.toHaveProperty(field)
     expect(doc).not.toHaveProperty('moduleType')

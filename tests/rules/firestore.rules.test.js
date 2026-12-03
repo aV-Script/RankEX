@@ -587,6 +587,13 @@ describe('Update cliente consapevole del modulo (ADR-020)', () => {
       await assertFails(updateDoc(doc(dbOf('trainerLip'), 'organizations/orgLip/clients/patNotice'), { peso: 70, ...BADGE }))
     })
 
+    // lastAssessmentAt lo scrivono solo aggiungiValutazione/annullaValutazione (ADR-024 §7)
+    it.each(['patNotice', 'patNoNotice'])('lastAssessmentAt rifiutato su %s, anche insieme a misure valide', async (patient) => {
+      const ref = doc(dbOf('trainerLip'), `organizations/orgLip/clients/${patient}`)
+      await assertFails(updateDoc(ref, { lastAssessmentAt: '2026-11-12T09:30' }))
+      await assertFails(updateDoc(ref, { peso: 70, lastAssessmentAt: null }))
+    })
+
     it('wearable accettato anche senza informativa', async () => {
       await assertSucceeds(updateDoc(doc(dbOf('trainerLip'), 'organizations/orgLip/clients/patNoNotice'), { wearableEnabled: false }))
     })

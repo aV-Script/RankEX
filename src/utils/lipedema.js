@@ -1275,10 +1275,11 @@ function formatDecimal(value) {
 
 // ── Solo client: storico, comparabilità e delta (ADR-012) ────────────────────
 
-// Fuso degli studi: stesso valore di functions/src/shared/actor.js (test di
-// parità). Default, "adesso" e "non futura" si calcolano qui come sul server,
-// anche se il dispositivo ha un altro fuso.
-export const LOCAL_TIME_ZONE = 'Europe/Rome'
+// Fuso degli studi: definito in utils/timezone.js (stesso valore di
+// functions/src/shared/timezone.js, test di parità). Default, "adesso" e "non
+// futura" si calcolano qui come sul server, anche se il dispositivo ha un altro fuso.
+import { LOCAL_TIME_ZONE } from './timezone'
+export { LOCAL_TIME_ZONE } from './timezone'
 
 /** Data/ora locale dello studio, 'YYYY-MM-DDTHH:mm' */
 export function nowLocalDateTime() {
