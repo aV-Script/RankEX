@@ -18,10 +18,14 @@ Schema: data del deploy prod + etichetta; più rilasci nello stesso giorno: suff
 
 ---
 
-## [2026.12.03] — Sprint #25 Interfaccia, seconda ondata — IN RILASCIO (via libera richiesto)
+## [2026.12.03] — Sprint #25 Interfaccia, seconda ondata — RILASCIATO
 
 Processo: `CLAUDE.md` → "Rilascio in produzione". **Solo hosting + rules** (merge `dev → main` → `deploy.yml`):
 functions invariate, nessun deploy functions. Sprint #25, voce 11.
+
+**Esito (03/12, via libera dell'utente):** `main` `6065ae4..1088be8` (fast-forward) 08:32 UTC → CI 47067467974 verde
+08:34:32 → `deploy.yml` 47067725167 partito 08:34:27 (`workflow_run`, nessun riavvio) → `deploy-prod` ok 08:35:06. HTTP:
+`version.json` 1796286891522 su `rankex-app` e `rankex-admin`, `/` `no-cache`, XFO `DENY`.
 
 ### Features
 - STORY-063 / ADR-023: scheda cliente con riepilogo fisso per tutti i moduli (`ClientSummaryPanel`, via la tab
