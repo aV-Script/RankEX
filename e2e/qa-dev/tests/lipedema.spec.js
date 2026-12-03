@@ -100,6 +100,37 @@ test('correzione del 2MWT e annullamento del 30s-STS', async ({ openAs }) => {
   await expect(page.getByText('Motivo: E2E: inserita sulla paziente sbagliata')).toBeVisible({ timeout: 60_000 })
 })
 
+test('card in lista: ultima valutazione, mai valori dei test; azioni solo da lg (STORY-061)', async ({ openAs }) => {
+  const page = await openAs('lipedema-trainer')
+  const card = page.getByRole('article', { name: PATIENT_NAME })
+  await expect(card).toBeVisible({ timeout: 60_000 })
+  // performedAt = oggi (ora locale della visita): "ultima valutazione gg/mm" senza anno
+  await expect(card).toContainText(`ultima valutazione ${todayDayMonth()}`)
+  await expect(card).not.toContainText(/\d+ m\b|rip\.|\d+ N\b|\d+ s\b/)
+  await expect(card).not.toContainText('Informativa non registrata')
+  for (const name of [`NUOVA VALUTAZIONE ${PATIENT_NAME}`, `APRI SCHEDA ${PATIENT_NAME}`]) {
+    const box = await card.getByRole('button', { name }).boundingBox()
+    expect(box.height).toBeGreaterThanOrEqual(44)
+  }
+
+  // 360×640: card intera cliccabile, nessun bottone d'azione visibile, nessuno scroll orizzontale
+  await page.setViewportSize({ width: 360, height: 640 })
+  await expect(card).toBeHidden()
+  await expect(page.getByRole('button', { name: new RegExp(`^${PATIENT_NAME}`) })).toContainText(`ultima valutazione ${todayDayMonth()}`)
+  await expect(page.getByRole('button', { name: `NUOVA VALUTAZIONE ${PATIENT_NAME}` })).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { timeout: 10_000 }).toBeLessThanOrEqual(360)
+})
+
+test('card in lista per staff_readonly: nessuna azione né avviso (STORY-061)', async ({ openAs }) => {
+  const page = await openAs('lipedema-staff')
+  const card = page.getByRole('button', { name: new RegExp(`^${PATIENT_NAME}`) })
+  await expect(card).toBeVisible({ timeout: 60_000 })
+  await expect(card).toContainText(`ultima valutazione ${todayDayMonth()}`)
+  await expect(page.getByRole('article', { name: PATIENT_NAME })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: `NUOVA VALUTAZIONE ${PATIENT_NAME}` })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: `APRI SCHEDA ${PATIENT_NAME}` })).toHaveCount(0)
+})
+
 test('professionista chiude un appuntamento', async ({ openAs }) => {
   const page   = await openAs('lipedema-trainer')
   // Ora corrente: la vista giorno scorre da sé sull'ora attuale, l'evento è nella fascia visibile.
@@ -249,6 +280,11 @@ async function saveVisitStep(page, buttonName) {
 /** Bottone di una scelta a segmenti, cercato dentro il blocco con la sua etichetta */
 async function yesNo(page, label, option) {
   await page.getByText(label, { exact: true }).locator('xpath=..').getByRole('button', { name: option, exact: true }).click()
+}
+
+function todayDayMonth() {
+  const date = new Date()
+  return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
 function localDate() {
